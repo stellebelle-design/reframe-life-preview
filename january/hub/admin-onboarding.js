@@ -99,7 +99,7 @@
     }finally{if(refresh)refresh.disabled=false;}
   }
   window.openAdminProgrammePreparationForTask=async(sourceKey,userId)=>{
-    const group=list.closest("details.admin-tool-group");if(group)group.open=true;
+    window.showAdminSection?.("adminQuestionnaires");
     await load();
     const id=String(sourceKey||"").slice("programme-preparation:".length);
     const card=[...list.querySelectorAll("[data-onboarding-id]")].find(node=>node.dataset.onboardingId===id);
@@ -133,13 +133,13 @@
       for(const item of unanswered){
         const sourceKey="weekly-checkin-feedback:"+item.id;
         const clientName=clientNames.get(item.user_id)||"client";
-        const dueDate=new Date().toISOString().slice(0,10);
+        const dueDate=window.reframeWorkingDaysAfter(item.created_at,2);
         const {error:taskError}=await client.from("admin_tasks").upsert({
           source_key:sourceKey,
           task_type:"workflow",
           title:"Respond to "+clientName+"'s weekly check-in",
           category:"Client follow-up",
-          details:"A weekly check-in is waiting for your supportive feedback. Open Weekly client check-ins, review their answers and save your response.",
+          details:item.support_needed?"They’ve asked for some support this week.":"",
           user_id:item.user_id,
           due_date:dueDate,
           status:"open",
@@ -186,7 +186,8 @@
               .update({coach_feedback:feedbackInput.value.trim(),feedback_updated_at:new Date().toISOString()})
               .eq("id",item.id);
             if(updateError)throw updateError;
-            feedbackStatus.textContent="Feedback saved. The client can now see it in their Client Hub.";
+            feedbackStatus.textContent="Feedback saved. Your client can now see it, and the job has left your Today list.";
+            window.refreshAdminToday?.();
             save.textContent="Update feedback";
           }catch(error){
             console.error("Could not save coach feedback:",error);
@@ -203,7 +204,7 @@
     }finally{if(refresh)refresh.disabled=false;}
   }
   window.openAdminCheckinForTask=async(sourceKey,userId)=>{
-    const group=list.closest("details.admin-tool-group");if(group)group.open=true;
+    window.showAdminSection?.("adminWeeklyCheckins");
     await load();
     const id=String(sourceKey||"").slice("weekly-checkin-feedback:".length);
     const card=[...list.querySelectorAll("[data-checkin-id]")].find(node=>node.dataset.checkinId===id);
@@ -235,7 +236,7 @@
    if(scheduleError)throw scheduleError;
    const {data:reflectionRows,error:reflectionError}=await client.from("client_progress_reflections").select("user_id,period_start,what_went_well,proud_of,challenging,next_focus,updated_at");
    if(reflectionError)throw reflectionError;
-   const ids=[...new Set([...checkins.map(x=>x.user_id),...(accessRows||[]).map(x=>x.user_id),...(reviewRows||[]).map(x=>x.user_id),...(scheduleRows||[]).map(x=>x.user_id)].filter(Boolean))];
+   const ids=[...new Set([...checkins.map(x=>x.user_id),...(await window.reframeClientsOnly(accessRows)).map(x=>x.user_id),...(reviewRows||[]).map(x=>x.user_id),...(scheduleRows||[]).map(x=>x.user_id)].filter(Boolean))];
    if(!ids.length){status.textContent="No client accounts found yet.";return;}
    const clientNames=await window.reframeGetClientNames(ids);
    status.textContent=ids.length+" client account"+(ids.length===1?"":"s")+" available.";
@@ -365,7 +366,7 @@
   finally{if(refresh)refresh.disabled=false;}
  }
  window.openAdminProgressReviewForTask=async(sourceKey,userId)=>{
-  const group=root.closest("details.admin-tool-group");if(group)group.open=true;
+  window.showAdminSection?.("adminProgressReviews");
   await load();
   const controls=root.querySelector(".progress-review-controls");
   const select=controls?.querySelector("select");

@@ -6,13 +6,26 @@
  const $=id=>document.getElementById(id);
  const clientSelect=$("adminTaskClient"),titleInput=$("adminTaskTitle"),categoryInput=$("adminTaskCategory"),dueInput=$("adminTaskDue"),detailsInput=$("adminTaskDetails"),idInput=$("adminTaskId"),save=$("saveAdminTask");
  let clientNames=new Map();
- const dateLabel=value=>value?new Date(value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"No due date";
+ // Monday to Friday. Bank holidays are not skipped, so a date can be early but never late.
+ window.reframeWorkingDaysAfter=(from,days)=>{
+  const d=new Date(from);
+  while(days>0){d.setDate(d.getDate()+1);if(d.getDay()!==0&&d.getDay()!==6)days--;}
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ };
+ const dateLabel=value=>{
+  if(!value)return "No date";
+  const days=Math.round((new Date(value+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000);
+  if(days===0)return "Today";
+  if(days===1)return "By tomorrow";
+  const short=new Date(value+"T12:00:00").toLocaleDateString("en-GB",{weekday:days>0&&days<7?"long":undefined,day:"numeric",month:"short"});
+  return days<0?"Was due "+short:"By "+short;
+ };
  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
  async function loadClients(){
   const {data,error}=await db.from("client_access").select("user_id,status").eq("status","active");
   if(error)throw error;
-  clientNames=await window.reframeGetClientNames((data||[]).map(x=>x.user_id));
+  clientNames=await window.reframeGetClientNames((await window.reframeClientsOnly(data)).map(x=>x.user_id));
   clientSelect.replaceChildren(new Option("General task — no client",""));
   [...clientNames.entries()].sort((a,b)=>a[1].localeCompare(b[1])).forEach(([id,name])=>clientSelect.add(new Option(name,id)));
  }
@@ -24,43 +37,53 @@
  }
  function renderTask(task,done=false){
   const row=el("article","admin-task-row"+(done?" is-completed":""));row.dataset.overdue=!done&&task.due_date&&task.due_date<today()?"true":"false";
+  // Jobs the hub creates finish by themselves once the work is done; only messages and your own jobs are ticked off.
+  const automatic=task.task_type==="workflow",canTick=!automatic||task.source_key?.startsWith("communication:");
   const check=el("input","admin-task-check");check.type="checkbox";check.checked=done;check.setAttribute("aria-label",done?"Reopen task":"Mark task complete");
   check.addEventListener("change",()=>updateStatus(task,check.checked?"completed":"open"));
   const main=el("div","admin-task-main");main.append(el("strong",null,task.title));
-  const meta=el("div","admin-task-meta");meta.append(el("span",null,task.category||"Task"),el("span",null,task.user_id?(clientNames.get(task.user_id)||"Client"):"General"));
-  const due=el("span",!done&&task.due_date&&task.due_date<today()?"admin-task-due-overdue":"",task.due_date?(task.due_date<today()&&!done?"Overdue · ":"Due · ")+dateLabel(task.due_date):"No due date");meta.append(due);main.append(meta);
+  const late=!done&&task.due_date&&task.due_date<today();
+  if(!done){const due=el("span","admin-task-due"+(late?" is-late":""),dateLabel(task.due_date));row.append(due);}
+  if(!automatic&&task.user_id)main.append(el("p","admin-task-notes",clientNames.get(task.user_id)||"Client"));
   if(task.details)main.append(el("p","admin-task-notes",task.details));
   const actions=el("div","admin-task-actions");
   const addOpenAction=(label,handlerName)=>{
-   const button=el("button",null,label);button.type="button";
+   const button=el("button","admin-save",label);button.type="button";
    button.addEventListener("click",async()=>{
     button.disabled=true;button.textContent="Opening…";
     try{
      if(typeof window[handlerName]!=="function")throw new Error("This workspace section is not available.");
      await window[handlerName](task.source_key,task.user_id,task);
-    }catch(error){console.error("Could not open task destination:",error);status.textContent="Couldn't open that task destination. You can still use the matching section below.";}
+    }catch(error){console.error("Could not open task destination:",error);status.textContent="Couldn't open that task destination. You can still find it under Clients.";}
     finally{button.disabled=false;button.textContent=label;}
    });
    actions.append(button);
   };
-  if(task.category==="Programme preparation"&&task.source_key?.startsWith("programme-preparation:"))addOpenAction("Open questionnaire","openAdminProgrammePreparationForTask");
-  if(task.category==="Client follow-up"&&task.source_key?.startsWith("weekly-checkin-feedback:"))addOpenAction("Open check-in","openAdminCheckinForTask");
-  if(task.category==="Communication"&&task.source_key?.startsWith("communication:"))addOpenAction("Open communication","openAdminCommunicationForTask");
-  if(task.category==="Progress review"){
-   const openReview=el("button",null,"Open review");openReview.type="button";
+  if(task.category==="Programme preparation"&&task.source_key?.startsWith("programme-preparation:")&&!done)addOpenAction("Read answers","openAdminProgrammePreparationForTask");
+  if(task.category==="Client follow-up"&&task.source_key?.startsWith("weekly-checkin-feedback:")&&!done)addOpenAction("Reply","openAdminCheckinForTask");
+  if(task.category==="Communication"&&task.source_key?.startsWith("communication:")&&!done)addOpenAction("Open","openAdminCommunicationForTask");
+  if(automatic&&task.category==="Progress review"&&!done){
+   const openReview=el("button","admin-save","Open review");openReview.type="button";
    openReview.addEventListener("click",async()=>{
     openReview.disabled=true;openReview.textContent="Opening…";
     try{
      if(typeof window.openAdminProgressReviewForTask!=="function")throw new Error("The review workspace is not available.");
      await window.openAdminProgressReviewForTask(task.source_key,task.user_id);
-    }catch(error){console.error("Could not open progress review from task:",error);status.textContent="Couldn't open the progress review. Open Four-week progress reviews below instead.";}
+    }catch(error){console.error("Could not open progress review from task:",error);status.textContent="Couldn't open the progress review. You can still find it under Clients.";}
     finally{openReview.disabled=false;openReview.textContent="Open review";}
    });
    actions.append(openReview);
   }
+  if(task.category==="Application"){
+   const read=el("button","admin-save","Read it");read.type="button";
+   read.addEventListener("click",()=>window.showAdminSection?.("adminApplications"));
+   actions.append(read);
+  }
   const edit=el("button",null,"Edit");edit.type="button";edit.addEventListener("click",()=>openEditor(task));
-  const remove=el("button",null,"Delete");remove.type="button";remove.addEventListener("click",async()=>{if(!confirm("Delete this task?"))return;const {error}=await db.from("admin_tasks").delete().eq("id",task.id);if(error){status.textContent="Couldn't delete this task. Please try again.";return;}await load();});
-  actions.append(edit,remove);row.append(check,main,actions);return row;
+  const remove=el("button",null,"Delete");remove.type="button";remove.addEventListener("click",async()=>{if(!confirm("Delete this job?"))return;const {error}=await db.from("admin_tasks").delete().eq("id",task.id);if(error){status.textContent="Couldn't delete this task. Please try again.";return;}await load();});
+  if(!automatic)actions.append(edit,remove);
+  if(canTick)row.prepend(check);else row.classList.add("no-tick");
+  row.append(main,actions);return row;
  }
  async function updateStatus(task,next){
   if(task.task_type==="workflow"&&task.source_key?.startsWith("communication:")){
@@ -72,23 +95,35 @@
   const {error}=await db.from("admin_tasks").update(patch).eq("id",task.id);
   if(error){status.textContent="Couldn't update that task. Please refresh and try again.";await load();return;}await load();
  }
+ // Applications are shown straight from their own table, so deleting one leaves no copy of the name here.
+ async function applicationJobs(){
+  const {data,error}=await db.from("enquiries").select("id,name,created_at,status").eq("status","new");
+  if(error)throw error;
+  return (data||[]).map(x=>({title:"Reply to "+x.name.trim()+"’s application",category:"Application",task_type:"workflow",status:"open",created_at:x.created_at,due_date:window.reframeWorkingDaysAfter(x.created_at,2)}));
+ }
  async function load(){
-  status.textContent="";root.replaceChildren();completedRoot.replaceChildren();summary.textContent="Loading your tasks…";
+  status.textContent="";
   try{
    const {data,error}=await db.from("admin_tasks").select("id,task_type,source_key,title,category,details,user_id,due_date,status,created_at,completed_at").order("created_at",{ascending:false});
    if(error)throw error;
-   const tasks=data||[],open=tasks.filter(x=>x.status==="open"),done=tasks.filter(x=>x.status==="completed");
-   open.sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")||b.created_at.localeCompare(a.created_at));
+   let applications=[];
+   try{applications=await applicationJobs();}catch(error){console.error("Could not load applications for Today:",error);status.textContent="New applications couldn’t be added to this list. Please check Applications.";}
+   const tasks=data||[],open=[...applications,...tasks.filter(x=>x.status==="open")],done=tasks.filter(x=>x.status==="completed");
+   open.sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")||a.created_at.localeCompare(b.created_at));
    done.sort((a,b)=>(b.completed_at||"").localeCompare(a.completed_at||""));
-   summary.textContent=open.length?open.length+" task"+(open.length===1?"":"s")+" to do"+(open.some(x=>x.due_date&&x.due_date<today())?" · includes overdue tasks":""):"You're all caught up — no outstanding tasks.";
-   const total=tasks.length,percent=total?Math.round((done.length/total)*100):0;
-   const progress=$("adminTaskProgress"),progressLabel=$("adminTaskProgressLabel"),progressPercent=$("adminTaskProgressPercent");
-   if(progress)progress.value=percent;
-   if(progressLabel)progressLabel.textContent=total?done.length+" of "+total+" tasks completed":"Your progress will appear as you add tasks";
-   if(progressPercent)progressPercent.textContent=percent+"%";
-   if(open.length)open.forEach(x=>root.append(renderTask(x)));else root.append(el("p","communication-empty","Nothing outstanding. Add a task whenever something needs doing."));
-   done.forEach(x=>completedRoot.append(renderTask(x,true)));$("adminCompletedCount").textContent="("+done.length+")";
-  }catch(error){console.error("Could not load admin tasks:",error);summary.textContent="We couldn't load your tasks. Please check the task-centre database setup and admin access.";}
+   const now=open.filter(x=>x.due_date&&x.due_date<=today());
+   summary.textContent=now.length?now.length+" for today, "+(open.length-now.length)+" for later":open.length?"Nothing due today":"You’re all caught up";
+   window.setAdminCount?.("today",now.length);window.setAdminCount?.("applications",applications.length);
+   const percent=tasks.length?Math.round(done.length/tasks.length*100):0;
+   $("adminTaskProgress").value=percent;$("adminTaskProgressPercent").textContent=percent+"%";
+   $("adminTaskProgressLabel").textContent=done.length+" of "+tasks.length+" jobs finished";
+   root.replaceChildren();
+   [["For today",now],["Coming up",open.filter(x=>x.due_date>today())],["Whenever you’re ready",open.filter(x=>!x.due_date)]].forEach(([title,list])=>{
+    if(list.length)root.append(el("h4","admin-task-group",title),...list.map(x=>renderTask(x)));
+   });
+   if(!open.length)root.append(el("p","communication-empty","Nothing is waiting for you. New applications, check-ins and plans to write will appear here."));
+   completedRoot.replaceChildren(...done.map(x=>renderTask(x,true)));$("adminCompletedCount").textContent="("+done.length+")";
+  }catch(error){console.error("Could not load admin tasks:",error);summary.textContent="We couldn't load your jobs. Please refresh the page and try again.";}
  }
  $("openAdminTaskEditor").addEventListener("click",()=>openEditor());
  $("closeAdminTaskEditor").addEventListener("click",()=>dialog.close());
@@ -118,7 +153,7 @@
   (forms||[]).forEach(form=>{
    if(!readyPurchases.has(form.purchase_id)){
     const key="programme-preparation:"+form.id;
-    desired.set(key,{source_key:key,title:"Prepare "+(clientNames.get(form.user_id)||"client")+"'s programme",category:"Programme preparation",details:"A client questionnaire has been submitted. Review their answers and prepare their personalised programme.",user_id:form.user_id,due_date:null});
+    desired.set(key,{source_key:key,title:"Write "+(clientNames.get(form.user_id)||"client")+"’s programme",category:"Programme preparation",details:"",user_id:form.user_id,due_date:window.reframeWorkingDaysAfter(form.submitted_at,5)});
    }
   });
 
@@ -128,8 +163,8 @@
   const [{data:schedules,error:scheduleError},{data:reviews,error:reviewError},{data:reflections,error:reflectionError},{data:checkins,error:checkinError}]=await Promise.all([
    db.from("client_programme_schedules").select("user_id,programme_start_date"),
    db.from("client_progress_reviews").select("user_id,period_start,period_end,reflection_reviewed_at"),
-   db.from("client_progress_reflections").select("user_id,period_start"),
-   db.from("client_checkins").select("id,user_id,week_start,coach_feedback")
+   db.from("client_progress_reflections").select("user_id,period_start,updated_at"),
+   db.from("client_checkins").select("id,user_id,week_start,support_needed,coach_feedback,created_at")
   ]);
   if(scheduleError)throw scheduleError;if(reviewError)throw reviewError;if(reflectionError)throw reflectionError;if(checkinError)throw checkinError;
 
@@ -146,7 +181,7 @@
     const reflection=(reflections||[]).find(x=>x.user_id===uid&&x.period_start===latest.period_start);
     if(reflection&&!latest.reflection_reviewed_at){
      const key="progress-reflection:"+uid+":"+latest.period_start;
-     desired.set(key,{source_key:key,title:"Review "+(clientNames.get(uid)||"client")+"'s reflection",category:"Progress review",details:"Their four-week reflection has arrived. Read their answers and mark the review as completed in Four-week progress reviews.",user_id:uid,due_date:todayKey});
+     desired.set(key,{source_key:key,title:"Review "+(clientNames.get(uid)||"client")+"'s reflection",category:"Progress review",details:"Mark it completed once you’ve read it.",user_id:uid,due_date:window.reframeWorkingDaysAfter(reflection.updated_at||new Date(),2)});
      return;
     }
     if(!reflection)return; // The client still needs to submit their reflection.
@@ -158,14 +193,14 @@
    if(todayKey>=due){
     const hasCheckins=(checkins||[]).some(x=>x.user_id===uid&&x.week_start>=start&&x.week_start<=due);
     const key="progress-review-due:"+uid+":"+start;
-    desired.set(key,{source_key:key,title:(hasCheckins?"Prepare ":"Check ")+(clientNames.get(uid)||"client")+"'s four-week review",category:"Progress review",details:hasCheckins?"Weekly check-ins are available for this review period. Prepare and share the four-week progress review.":"The four-week review period has ended. Check in with the client and prepare their progress review.",user_id:uid,due_date:due});
+    desired.set(key,{source_key:key,title:(hasCheckins?"Prepare ":"Check ")+(clientNames.get(uid)||"client")+"'s four-week review",category:"Progress review",details:hasCheckins?"Their weekly check-ins are ready for you to look back on.":"There were no check-ins this time, so ask how they’re getting on first.",user_id:uid,due_date:due});
    }
   });
 
   (checkins||[]).forEach(item=>{
    if(!String(item.coach_feedback||"").trim()){
     const key="weekly-checkin-feedback:"+item.id;
-    desired.set(key,{source_key:key,title:"Respond to "+(clientNames.get(item.user_id)||"client")+"'s weekly check-in",category:"Client follow-up",details:"A weekly check-in is waiting for your supportive feedback. Open Weekly client check-ins, review their answers and save your response.",user_id:item.user_id,due_date:todayKey});
+    desired.set(key,{source_key:key,title:"Respond to "+(clientNames.get(item.user_id)||"client")+"'s weekly check-in",category:"Client follow-up",details:item.support_needed?"They’ve asked for some support this week.":"",user_id:item.user_id,due_date:window.reframeWorkingDaysAfter(item.created_at,2)});
    }
   });
 
@@ -173,7 +208,7 @@
   if(communicationsError)throw communicationsError;
   (communications||[]).forEach(item=>{
    const key="communication:"+item.id;
-   desired.set(key,{source_key:key,title:"Send "+item.communication_type.toLowerCase()+" to "+(clientNames.get(item.user_id)||"client"),category:"Communication",details:item.details||"A client message is waiting to be sent. Mark it as sent once you have sent it.",user_id:item.user_id,due_date:null});
+   desired.set(key,{source_key:key,title:"Send "+item.communication_type.toLowerCase()+" to "+(clientNames.get(item.user_id)||"client"),category:"Communication",details:item.details||"Tick it off once you’ve sent it.",user_id:item.user_id,due_date:null});
   });
 
   const {data:existing,error:existingError}=await db.from("admin_tasks").select("id,source_key,status").eq("task_type","workflow");
@@ -202,10 +237,14 @@
    if(error)throw error;
   }
  }
- window.loadAdminTasks=async()=>{
+ async function refreshAll(){
   await loadClients();
   try{await syncWorkflowTasks();}
   catch(error){console.error("Could not sync workflow tasks:",error);status.textContent="Your saved tasks are available, but automatic workflow reminders could not refresh. Please check the admin task setup."; }
   await load();
- };
+ }
+ // One refresh at a time, so two saves close together can't create the same job twice.
+ let running=Promise.resolve();
+ window.loadAdminTasks=()=>running=running.then(refreshAll,refreshAll);
+ window.refreshAdminToday=()=>Promise.all([window.loadAdminTasks(),window.loadAdminOverview?.()]);
 })();

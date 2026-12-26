@@ -1,6 +1,6 @@
 /* Admin-only applications: read "Tell me about you" answers, then accept or decline.
    Supabase RLS independently restricts the enquiries table to verified admin_users
-   (webstie-reframe: supabase/migrations/20261222_website_forms.sql). */
+   (supabase/migrations/20261222_website_forms.sql). */
 (function () {
   const client = window.reframeSupabaseClient;
   const newList = document.querySelector("#applicationsNew");
@@ -11,7 +11,6 @@
   const refresh = document.querySelector("#refreshApplications");
   if (!client || !newList || !decidedList || !status) return;
 
-  // Clients pay on the main website, not on the site this hub is on.
   const checkoutPage = "https://www.reframelifecoaching.co.uk/checkout.html";
   const plans = {
     coaching_4_week: { name: "4 weeks", offer: "4 weeks of coaching", price: "£119", january: "£99" },
@@ -90,7 +89,7 @@ Reframe Life Coaching`
     }
     Object.assign(item, data);
     render();
-    window.loadAdminOverview?.();
+    window.refreshAdminToday?.();
   }
 
   // The reply form that opens under an application after Accept or Decline.

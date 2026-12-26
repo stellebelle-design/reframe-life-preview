@@ -595,23 +595,7 @@
 @media(max-width:480px){.admin-overview-heading{flex-direction:column}.admin-overview-grid{gap:8px}.admin-overview-card{min-height:100px;padding:12px}.admin-overview-card strong{font-size:1.45rem}}
 
 /* Collapsible left-side admin navigation */
-.admin-menu-toggle{position:fixed;left:18px;top:108px;z-index:42;width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fffdf9;border:1px solid rgba(156,141,116,.35);border-radius:12px;box-shadow:0 5px 18px rgba(70,58,43,.12);cursor:pointer}
-.admin-menu-toggle:hover{background:#f1ece2}
-.admin-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:#62594f}
-.admin-menu-backdrop{position:fixed;inset:0;z-index:43;background:rgba(33,30,26,.28);backdrop-filter:blur(2px)}
-.admin-side-menu{position:fixed;inset:0 auto 0 0;z-index:44;width:min(310px,86vw);padding:30px 24px;background:#fffdf9;border-right:1px solid rgba(156,141,116,.28);box-shadow:12px 0 38px rgba(40,34,26,.13);transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;overflow-y:auto}
-.admin-side-menu.is-open{transform:translateX(0);visibility:visible}
-.admin-side-menu-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:23px;border-bottom:1px solid var(--line)}
-.admin-side-menu-heading .eyebrow{margin:0 0 4px;font-size:.58rem}
-.admin-side-menu-heading h3{margin:0;font:500 1.65rem/1.1 var(--serif);color:var(--ink)}
 .admin-menu-close{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink-soft);font-size:1.35rem;line-height:1;cursor:pointer}
-.admin-side-menu-label{margin:25px 0 10px;color:var(--stone);font-size:.62rem;font-weight:600;letter-spacing:.16em}
-.admin-side-menu-links{display:grid;gap:5px}
-.admin-side-menu-links a{display:block;padding:11px 12px;border-radius:8px;color:var(--ink-soft);font-size:.86rem;transition:background .18s,color .18s}
-.admin-side-menu-links a:hover,.admin-side-menu-links a:focus-visible{background:#f3efe7;color:var(--ink);outline:none}
-.admin-side-menu-foot{margin:28px 0 0;padding-top:17px;border-top:1px solid var(--line);color:var(--stone);font:italic .95rem var(--serif)}
-@media(max-width:600px){.admin-menu-toggle{top:100px;left:12px;width:44px;height:44px}.admin-side-menu{padding:25px 20px}}
-@media(prefers-reduced-motion:reduce){.admin-side-menu{transition:none}}
 
 .admin-client-directory{margin:20px 0 28px;padding:22px;background:#f8f5ef;border:1px solid rgba(156,141,116,.22);border-radius:15px}
 .admin-client-directory-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:17px}
@@ -649,37 +633,6 @@
 @media(max-width:650px){.admin-calendar-summary{padding:16px 14px}.admin-calendar-summary strong{font-size:22px}.admin-calendar-content{padding:0 10px 14px}}
 
 
-/* Compact three-panel admin home */
-.admin-top-dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin:0 0 20px}
-.admin-top-dashboard-grid>.admin-task-centre,
-.admin-top-dashboard-grid>.admin-overview,
-.admin-top-dashboard-grid>.admin-client-directory{min-width:0;min-height:390px;max-height:440px;margin:0;padding:16px;overflow:hidden;display:flex;flex-direction:column}
-.admin-top-dashboard-grid .admin-task-centre-heading,
-.admin-top-dashboard-grid .admin-overview-heading,
-.admin-top-dashboard-grid .admin-client-directory-heading{gap:8px;margin-bottom:12px}
-.admin-top-dashboard-grid .admin-task-centre-heading h3,
-.admin-top-dashboard-grid .admin-client-directory-heading h3{font-size:1.45rem}
-.admin-top-dashboard-grid .admin-task-centre-heading p:not(.eyebrow),
-.admin-top-dashboard-grid .admin-client-directory-heading p:not(.eyebrow),
-.admin-top-dashboard-grid .admin-overview-heading p:not(.eyebrow){font-size:.7rem;line-height:1.4}
-.admin-top-dashboard-grid .admin-task-centre-heading .admin-save{padding:8px 10px;font-size:.72rem;white-space:nowrap}
-.admin-top-dashboard-grid .admin-task-summary{font-size:.78rem}
-.admin-top-dashboard-grid .admin-task-progress{margin:9px 0}
-.admin-top-dashboard-grid .admin-task-list{min-height:0;max-height:190px;overflow-y:auto;padding-right:3px}
-.admin-top-dashboard-grid .admin-completed-tasks{margin-top:auto;padding-top:9px}
-.admin-top-dashboard-grid .admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.admin-top-dashboard-grid .admin-overview-card{min-height:82px;padding:10px;gap:3px}
-.admin-top-dashboard-grid .admin-overview-card strong{font-size:1.35rem}
-.admin-top-dashboard-grid .admin-overview-card span{font-size:.68rem}
-.admin-top-dashboard-grid .admin-overview-card small{font-size:.61rem}
-.admin-top-dashboard-grid .admin-overview-updated{margin-top:auto;padding-top:8px}
-.admin-top-dashboard-grid .admin-client-directory-tools{gap:6px;margin-bottom:8px}
-.admin-top-dashboard-grid .admin-client-search{flex:1 1 100%;min-width:0}
-.admin-top-dashboard-grid .admin-client-directory-grid{grid-template-columns:1fr;gap:7px;min-height:0;max-height:225px;overflow-y:auto;padding-right:3px}
-.admin-top-dashboard-grid .admin-client-count{font-size:.68rem}
-@media(max-width:1050px){.admin-top-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-top-dashboard-grid>.admin-client-directory{grid-column:1/-1;max-height:390px}.admin-top-dashboard-grid .admin-client-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}}
-@media(max-width:650px){.admin-top-dashboard-grid{grid-template-columns:1fr;gap:11px}.admin-top-dashboard-grid>.admin-task-centre,.admin-top-dashboard-grid>.admin-overview,.admin-top-dashboard-grid>.admin-client-directory{min-height:0;max-height:420px}.admin-top-dashboard-grid>.admin-client-directory{grid-column:auto}.admin-top-dashboard-grid .admin-client-directory-grid{grid-template-columns:1fr}}
-
 /* Applications: accept or decline */
 .application{padding:18px 20px;background:var(--white);border:1px solid var(--line);border-radius:10px}
 .application h4{margin:0;font:500 1.4rem/1.2 var(--serif);overflow-wrap:anywhere}
@@ -702,3 +655,65 @@
 #applicationsNew:empty{display:none}
 #applicationsNew{margin-top:14px}
 @media(max-width:600px){.application{padding:16px 14px}.application-reply{padding:14px 12px}}
+
+
+/* Admin hub: Brand Guide V2 colours and type. Clients' own pages are unchanged. */
+.hub-admin-mode{--cream:#F3EFE6;--cream-deep:#E4DDCC;--ink:#17160F;--ink-soft:#575144;--stone:#7A6233;--stone-light:#A98B57;--line:rgba(169,139,87,.38);--white:#FBF9F4;--sage:#17160F;--gold:#A98B57;--sand:#D9CFB4;--sans:'Inter',sans-serif;font-weight:400}
+.hub-admin-mode .eyebrow{letter-spacing:.12em}
+.hub-admin-mode .admin-panel{margin:0 0 60px;padding:34px 0 0;background:none;border:0}
+.hub-admin-mode .admin-panel :is(h2,h3,h4),.hub-admin-mode .admin-tool-group>summary>span:first-child,.hub-admin-mode .admin-calendar-summary strong{font-family:var(--serif);font-weight:400}
+.hub-admin-mode .admin-save,.hub-admin-mode .admin-row-button,.hub-admin-mode .admin-cancel,.hub-admin-mode .admin-task-actions button{min-height:44px;padding:9px 16px;border:1px solid var(--gold);border-radius:7px;background:transparent;color:var(--ink);font:500 .88rem/1.3 var(--sans);letter-spacing:0;text-transform:none}
+.hub-admin-mode .admin-save,.hub-admin-mode .admin-task-actions button.admin-save{background:var(--sand)}
+.hub-admin-mode :is(.admin-save,.admin-row-button,.admin-cancel,.admin-task-actions button):hover{background:var(--cream-deep)}
+.hub-admin-mode :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hub-admin-mode :is(.admin-task-centre,.admin-overview,.admin-client-directory){margin:0 0 34px;padding:0;background:none;border:0;box-shadow:none}
+.hub-admin-mode :is(.admin-task-row,.admin-overview-card,.admin-client-card,.application,.admin-coaching-calendar,.admin-client-profile,#googleDriveAdminCard){background:var(--white);border:1px solid var(--cream-deep);border-radius:9px;box-shadow:none}
+.hub-admin-mode .admin-tool-group{background:var(--cream-deep);border:0;border-radius:9px;box-shadow:none;margin-bottom:10px}
+.hub-admin-mode .admin-tool-hint{display:none}
+.hub-admin-mode #googleDriveAdminCard{padding:22px}
+.hub-admin-mode .admin-panel :is(p,small,label,input,select,textarea,summary){font-size:max(.875rem,1em)}
+.admin-place{scroll-margin-top:20px}
+.admin-place-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}
+.hub-admin-mode .admin-place-heading h2{margin:0;font:300 clamp(2.7rem,6vw,3.7rem)/1 var(--serif)}
+.admin-place-heading p{margin:10px 0 0;color:var(--ink-soft)}
+.admin-sparkle{flex:none;width:92px;fill:none;stroke:var(--ink);stroke-width:.8}.admin-sparkle .star{fill:var(--gold);stroke:none}
+.admin-link{padding:0;border:0;border-bottom:1px solid var(--gold);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.admin-places-nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;color:var(--ink-soft);font:400 .95rem var(--sans)}
+.admin-places-nav a[aria-current]{background:var(--sand);color:var(--ink);font-weight:600}
+.admin-places-nav span{min-width:22px;padding:0 6px;border:1px solid var(--gold);border-radius:20px;background:var(--cream);color:var(--ink);font:600 .8rem/20px var(--sans);text-align:center}
+.hub-admin-mode .admin-task-centre-heading{flex-direction:row;align-items:center}
+.hub-admin-mode .admin-task-summary{margin:6px 0 0;font:400 .95rem var(--sans);letter-spacing:0;text-transform:none;color:var(--ink-soft)}
+.hub-admin-mode .admin-task-group{margin:20px 0 2px;font-size:1.4rem}
+.hub-admin-mode .admin-task-row{grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;padding:14px 16px;gap:4px 16px}
+.hub-admin-mode .admin-task-row.no-tick{grid-template-columns:minmax(0,1fr) auto auto}
+.hub-admin-mode .admin-task-main strong{font:500 1rem/1.35 var(--sans)}
+.hub-admin-mode .admin-task-notes{margin:3px 0 0;font-size:.875rem;color:var(--ink-soft)}
+.admin-task-main{overflow-wrap:anywhere}
+.admin-task-due{order:1;color:var(--ink-soft);font-size:.875rem;white-space:nowrap}.admin-task-due.is-late{color:var(--ink);font-weight:600}
+.hub-admin-mode .admin-task-actions{order:2;grid-column:auto}
+.hub-admin-mode .admin-task-row[data-overdue="true"]{border-color:var(--gold)}
+.hub-admin-mode .admin-task-check{width:22px;height:22px;margin:0;accent-color:var(--gold)}
+.hub-admin-mode :is(.admin-tool-group,.admin-task-centre,.admin-coaching-calendar,.onboarding-submission){scroll-margin-top:20px}
+@media(max-width:600px){
+ .hub-admin-mode .hub-sidebar{position:static;padding:0;border:0}
+ .hub-admin-mode .admin-places-nav{position:fixed;inset:auto 0 0;z-index:30;display:flex;justify-content:space-between;gap:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:var(--cream-deep);border-top:1px solid var(--gold);overflow:visible}
+ .admin-places-nav a{position:relative;flex:1 1 auto;justify-content:center;padding:8px 3px;font-size:.8rem}
+ .admin-places-nav span{position:absolute;top:-5px;right:2px;min-width:20px;padding:0 5px;font-size:.75rem;line-height:18px}
+ .hub-admin-mode .hub-footer{padding-bottom:90px}
+ .admin-sparkle{width:70px}
+ .hub-admin-mode .admin-task-row,.hub-admin-mode .admin-task-row.no-tick{grid-template-columns:minmax(0,1fr) auto}
+ .hub-admin-mode .admin-task-row:not(.no-tick){grid-template-columns:auto minmax(0,1fr) auto}
+ .hub-admin-mode .admin-task-row:not(.no-tick) .admin-task-main{grid-column:2/-1}
+ .hub-admin-mode .admin-task-row.no-tick .admin-task-main{grid-column:1/-1}
+ .hub-admin-mode .admin-task-row:not(.no-tick) .admin-task-due{grid-column:1/3}
+}
+.hub-admin-mode .admin-places-nav[hidden]{display:none}
+/* Brand guide: section titles in light lowercase serif. People's names keep their capitals. */
+.hub-admin-mode :is(.admin-task-centre-heading,.admin-overview-heading,.admin-client-directory-heading,.admin-submissions-heading,#adminRecipeBank) h3,.hub-admin-mode .admin-task-group,.hub-admin-mode .admin-tool-group>summary>span:first-child,.hub-admin-mode .admin-calendar-summary strong{text-transform:lowercase}
+.hub-admin-mode #googleDriveAdminCard h3{text-transform:none}
+.hub-admin-mode .admin-overview-heading h3{font-size:1.8rem}
+.hub-admin-mode .admin-tool-group>summary>span:first-child{font-size:1.4rem}
+.hub-admin-mode .admin-panel label{letter-spacing:0;text-transform:none}
+.hub-admin-mode .admin-client-status[data-status="active"]{background:var(--cream-deep);color:var(--ink)}
+.login-forgot{margin:16px 0 0;text-align:center;font-size:.95rem}
+.login-forgot a{text-decoration:underline;text-underline-offset:3px}

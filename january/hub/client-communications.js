@@ -18,7 +18,7 @@
   async function loadClients(){
     const {data,error}=await client.from("client_access").select("user_id,status").order("user_id");
     if(error)throw error;
-    const active=(data||[]).filter(item=>item.user_id&&item.status==="active");
+    const active=(await window.reframeClientsOnly(data)).filter(item=>item.user_id&&item.status==="active");
     clientNames=await window.reframeGetClientNames(active.map(item=>item.user_id));
     const previous=clientSelect.value;
     clientSelect.replaceChildren(make("option",null,"Choose a client"));
@@ -88,7 +88,7 @@
       const items=data||[];
       const pending=items.filter(item=>item.status==="pending").length;
       const sent=items.filter(item=>item.status==="sent").length;
-      status.textContent=pending+" outstanding message"+(pending===1?"":"s")+" · "+sent+" sent. Outstanding messages appear in My Tasks above.";
+      status.textContent=pending+" outstanding message"+(pending===1?"":"s")+" · "+sent+" sent. The ones to send are on your Today list.";
     }catch(error){
       console.error("Could not load communication summary:",error);
       status.textContent="We couldn't load the communications summary. Please check the database setup and admin access.";
@@ -108,7 +108,7 @@
       });
       if(error)throw error;
       detailsInput.value="";
-      formMessage.textContent="Message task added — it will appear in My Tasks above.";
+      formMessage.textContent="Message task added — it’s on your Today list.";
       if(typeof window.loadAdminTasks==="function")await window.loadAdminTasks();
       await load();
     }catch(error){
@@ -119,7 +119,7 @@
   window.openAdminCommunicationForTask=async(sourceKey,userId,task)=>{
     const root=document.querySelector("#adminCommunications");
     if(!root)throw new Error("Communications section is unavailable.");
-    const group=root.closest("details.admin-tool-group");if(group)group.open=true;
+    window.showAdminSection?.("adminCommunications");
     await loadClients();
     if(userId)clientSelect.value=userId;
     const title=String(task?.title||"");

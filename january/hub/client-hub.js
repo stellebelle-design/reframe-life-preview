@@ -404,8 +404,9 @@
        ".sidebar-view-switch"].forEach(selector=>{
         document.querySelectorAll(selector).forEach(item=>item.hidden=true);
       });
+      document.querySelector("#hubShell .sidebar-nav").hidden=true; // The client menu; Estelle has her own.
       if (adminPanel) adminPanel.hidden=false;
-      if (window.showClientHubSection) window.showClientHubSection("adminPanel");
+      window.startAdminPlaces?.();
     } else {
       // Client-only dashboard, questionnaire and progress tools stay on client accounts.
       const progressSection=document.querySelector("#my-progress");
@@ -491,7 +492,11 @@
   }
 
   client.auth.getSession()
-    .then(({ data: { session } }) => checkAccess(session))
+    .then(async ({ data: { session } }) => {
+      // The admin tools are in later scripts. Wait for them, or a fast answer leaves sections stuck on "Loading".
+      if (document.readyState === "loading") await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+      return checkAccess(session);
+    })
     .catch(error => {
       console.error("Reframe Life session restore error:", error);
       showMessage("We couldn't restore your previous session. Please try signing in below.");
@@ -872,8 +877,27 @@ window.reframeGetClientNames = async function(userIds){
   const {data,error}=await client.from('client_onboarding').select('user_id,responses,submitted_at').in('user_id',ids).order('submitted_at',{ascending:false});
   if(error)throw error;
   (data||[]).forEach(item=>{if(!result.has(item.user_id)){const name=typeof item.responses?.full_name==='string'&&item.responses.full_name.trim()?item.responses.full_name.trim():(typeof item.responses?.name==='string'?item.responses.name.trim():'');result.set(item.user_id,name||'Client');}});
-  ids.forEach(id=>{if(!result.has(id))result.set(id,'Client');});
+  ids.forEach(id=>{if(!result.has(id))result.set(id,'New client (no questionnaire yet)');});
   return result;
+};
+/* Coaching length for each plan. One-off programmes have no end date. */
+window.reframePlans={
+  coaching_4_week:{name:"4 weeks of coaching",days:28},
+  coaching_8_week:{name:"8 weeks of coaching",days:56},
+  coaching_12_week:{name:"12 weeks of coaching",days:84},
+  coaching_6_month:{name:"6 months of coaching",months:6}
+};
+/* Estelle's own login needs client_access too, but she isn't a client. Kept if it has a questionnaire (a test client). */
+window.reframeClientsOnly=async function(rows){
+  const client=window.reframeSupabaseClient;
+  const {data:admins,error}=await client.from("admin_users").select("user_id");
+  if(error)throw error;
+  const adminIds=(admins||[]).map(x=>x.user_id);
+  if(!adminIds.length)return rows||[];
+  const {data:forms,error:formsError}=await client.from("client_onboarding").select("user_id").in("user_id",adminIds);
+  if(formsError)throw formsError;
+  const testers=new Set((forms||[]).map(x=>x.user_id));
+  return (rows||[]).filter(x=>!adminIds.includes(x.user_id)||testers.has(x.user_id));
 };
 /* Admin-only coaching end dates for the six-month retention process. */
 (function initialiseClientRetentionAdmin(){
@@ -898,7 +922,7 @@ window.reframeGetClientNames = async function(userIds){
       if(retentionError)throw retentionError;
 
       const clients=new Map();
-      (accessRows||[]).forEach(item=>{
+      (await window.reframeClientsOnly(accessRows)).forEach(item=>{
         if(item.user_id&&!clients.has(item.user_id))clients.set(item.user_id,{user_id:item.user_id,status:item.status||"unknown"});
       });
       if(!clients.size){
@@ -959,7 +983,7 @@ window.reframeGetClientNames = async function(userIds){
 })();
 
 
-/* Admin overview for active six-month coaching clients. */
+/* Where each coaching client is in their plan. */
 (function initialiseAdminCoachingOverview(){
   const client=window.reframeSupabaseClient;
   const root=document.querySelector("#coachingOverviewList");
@@ -973,7 +997,7 @@ window.reframeGetClientNames = async function(userIds){
     root.replaceChildren();status.textContent="Loading ongoing coaching clients…";if(refresh)refresh.disabled=true;
     try{
       const [{data:purchases,error:purchaseError},{data:forms,error:formError},{data:schedules,error:scheduleError},{data:reviews,error:reviewError}]=await Promise.all([
-        client.from("client_purchases").select("user_id,product_key,payment_status,created_at").eq("product_key","coaching_6_month").eq("payment_status","active").order("created_at",{ascending:false}),
+        client.from("client_purchases").select("user_id,product_key,payment_status,created_at").in("product_key",Object.keys(window.reframePlans)).in("payment_status",["paid","active"]).order("created_at",{ascending:false}),
         client.from("client_onboarding").select("id,user_id,product_key,responses,submitted_at").order("submitted_at",{ascending:false}),
         client.from("client_programme_schedules").select("user_id,programme_start_date"),
         client.from("client_progress_reviews").select("user_id,period_start,period_end,progress_summary,wins,challenges,next_goals,coach_feedback,updated_at").order("period_end",{ascending:false})
@@ -984,9 +1008,9 @@ window.reframeGetClientNames = async function(userIds){
       const scheduleByUser=new Map((schedules||[]).map(x=>[x.user_id,x]));
       const reviewsByUser=new Map();(reviews||[]).forEach(r=>{if(!reviewsByUser.has(r.user_id))reviewsByUser.set(r.user_id,[]);reviewsByUser.get(r.user_id).push(r);});
       const ids=[...active.keys()];
-      if(!ids.length){status.textContent="No active six-month coaching clients yet.";return;}
+      if(!ids.length){status.textContent="No coaching clients yet.";return;}
       const names=await window.reframeGetClientNames(ids);
-      status.textContent=ids.length+" six-month coaching client"+(ids.length===1?"":"s")+".";
+      status.textContent=ids.length+" coaching client"+(ids.length===1?"":"s")+".";
       for(const userId of ids){
         const form=latestForms.get(userId),schedule=scheduleByUser.get(userId),allClientReviews=reviewsByUser.get(userId)||[];
         const start=schedule?.programme_start_date||null;
@@ -994,19 +1018,20 @@ window.reframeGetClientNames = async function(userIds){
         // on or after the recorded programme start date. This excludes test or
         // pre-programme reviews from the live six-month timeline.
         const clientReviews=start?allClientReviews.filter(review=>review.period_start>=start):allClientReviews;
-        const end=start?dateString(addMonths(start,6)):null;
+        const plan=window.reframePlans[active.get(userId).product_key];
+        const end=start?dateString(plan.months?addMonths(start,plan.months):new Date(new Date(start+"T12:00:00").setDate(new Date(start+"T12:00:00").getDate()+plan.days))):null;
         const now=new Date(),today=dateString(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
         const coachingState=!start?"needs-date":today<start?"upcoming":today>=end?"completed":"active";
         const coachingLabels={"needs-date":"START DATE NEEDED",upcoming:"UPCOMING",active:"ACTIVE",completed:"COMPLETED"};
         const card=document.createElement("article");card.className="onboarding-submission coaching-overview-card";
         const details=document.createElement("div");details.className="submission-details";
         const heading=document.createElement("strong");heading.textContent=names.get(userId)||"Client";
-        const packageLine=document.createElement("small");packageLine.textContent="Six-month ongoing coaching";
+        const packageLine=document.createElement("small");packageLine.textContent=plan.name;
         const stateBadge=document.createElement("span");stateBadge.className="coaching-state-badge";stateBadge.dataset.state=coachingState;stateBadge.textContent=coachingLabels[coachingState];
         const grid=document.createElement("div");grid.className="coaching-overview-grid";
         const addStat=(label,value)=>{const item=document.createElement("div");item.className="coaching-overview-stat";const title=document.createElement("small");title.textContent=label;const val=document.createElement("strong");val.textContent=value;item.append(title,val);grid.append(item);};
         addStat("Coaching start date",fmt(start));
-        addStat("Estimated six-month end",fmt(end));
+        addStat("Estimated end date",fmt(end));
         addStat("Progress reviews completed",String(clientReviews.length));
         let nextReview="Set a start date first";
         if(start){
@@ -1016,7 +1041,7 @@ window.reframeGetClientNames = async function(userIds){
           while(first.getUTCDay()!==0)first.setUTCDate(first.getUTCDate()+1);
           const now=new Date(),today=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
           while(first<today)first.setUTCDate(first.getUTCDate()+28);
-          nextReview=first.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+          nextReview=first.toISOString().slice(0,10)<=end?first.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"No more before the plan ends";
         }
         addStat("Next four-week review milestone",nextReview);
         details.append(heading,packageLine,stateBadge,grid);
@@ -1118,9 +1143,9 @@ window.reframeGetClientNames = async function(userIds){
               if(!savedSchedule||savedSchedule.user_id!==item.user_id||savedSchedule.programme_start_date!==startInput.value){
                 throw new Error("The database did not confirm the programme start date. Please refresh and try again.");
               }
-              startMessage.textContent="Saved and verified. The coaching overview will use this start date to calculate the six-month timeline and review milestones.";
+              startMessage.textContent="Saved and verified. Their review dates and end date are worked out from this.";
               saveStart.textContent="Update start date";
-              if(typeof window.loadAdminCoachingOverview==="function")window.loadAdminCoachingOverview();
+              window.loadAdminCoachingOverview?.();window.loadAdminCoachingCalendar?.();
             }catch(error){console.error("Could not save programme start date:",error);startMessage.textContent="We couldn't save the date. Please try again.";}
             finally{saveStart.disabled=false;}
           });
@@ -1188,6 +1213,7 @@ window.reframeGetClientNames = async function(userIds){
             hint.textContent=checkbox.checked?"READY — SHARED":"AWAITING PROGRAMME";
             hint.dataset.state=checkbox.checked?"ready":"pending";
             message.textContent=checkbox.checked?"Saved and verified. The client will now see their encouragement message.":"Saved and verified. The programme is marked as not yet ready.";
+            window.refreshAdminToday?.();
           }catch(error){console.error("Could not update programme readiness:",error);checkbox.checked=!checkbox.checked;message.textContent="We couldn't save that change. Please try again.";}
           finally{checkbox.disabled=false;}
         });
@@ -1206,23 +1232,17 @@ window.reframeGetClientNames = async function(userIds){
   function build(){
     const panel=document.querySelector("#adminPanel");
     if(!panel || panel.dataset.workspaceOrganised==="true")return;
-    const heading=panel.querySelector(".admin-heading");
-    if(heading){
-      const title=heading.querySelector("h2");
-      if(title)title.innerHTML='Your admin <em>workspace.</em>';
-      const intro=heading.querySelector(".section-intro");
-      if(intro)intro.textContent="Everything you need to look after Reframe Life, gathered into simple sections. Open only what you need.";
-    }
     const recipeForm=panel.querySelector("#recipeAdminForm");
-    const recipeList=panel.querySelector(".admin-list-wrap:not(.checkin-admin-wrap):not(.progress-review-admin-wrap):not(.programme-readiness-wrap):not(.client-retention-admin-wrap):not(.onboarding-admin-wrap)");
+    const recipeList=panel.querySelector("#adminRecipeBank");
     const groups=[
-      {title:"Recipes & resources",nodes:[recipeForm,recipeList]},
-      {title:"Weekly client check-ins",selector:".checkin-admin-wrap",button:"Load check-ins"},
+      {title:"Add, edit or remove a recipe",open:true,nodes:[recipeForm,recipeList]},
+      {title:"Weekly check-ins",selector:".checkin-admin-wrap",button:"Load check-ins"},
       {title:"Four-week progress reviews",selector:".progress-review-admin-wrap",button:"Load reviews"},
-      {title:"Coaching overview",selector:".coaching-overview-wrap",button:"Load clients"},
-      {title:"Programme preparation",selector:".programme-readiness-wrap",button:"Load clients"},
-      {title:"Client questionnaires",selector:".onboarding-admin-wrap",button:"Load submissions"},
-      {title:"Coaching end dates & data retention",selector:".client-retention-admin-wrap",button:"Load client dates"}
+      {title:"Start and end dates",selector:".coaching-overview-wrap",button:"Load clients"},
+      {title:"Programmes to prepare and share",selector:".programme-readiness-wrap",button:"Load clients"},
+      {title:"Questionnaires",selector:".onboarding-admin-wrap",button:"Load submissions"},
+      {title:"Messages to send",selector:".client-communications-wrap"},
+      {title:"Finished clients and deleting their information",selector:".client-retention-admin-wrap",button:"Load client dates"}
     ];
     groups.forEach((group,index)=>{
       const nodes=(group.nodes||[panel.querySelector(group.selector)]).filter(Boolean);
@@ -1230,7 +1250,7 @@ window.reframeGetClientNames = async function(userIds){
       const anchor=nodes[0];
       const details=document.createElement("details");
       details.className="admin-tool-group";
-      details.open=false;
+      details.open=!!group.open;
       const summary=document.createElement("summary");
       const label=document.createElement("span");
       label.textContent=group.title;

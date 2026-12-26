@@ -8,8 +8,8 @@
   <title>Client Hub — Reframe Life</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="client-hub.css?v=20261226-applications-1">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@400;500;600&family=Jost:wght@300;400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="client-hub.css?v=20261226-forgot-1">
 <style>
 .sidebar-view-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;background:#f3eee9;border-radius:12px}
 .sidebar-view-switch button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.015em;line-height:1.2;color:#625b55;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
@@ -39,6 +39,7 @@
         <button class="login-submit" id="loginSubmit" type="submit">Sign in <span>↗</span></button>
         <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
       </form>
+      <p class="login-forgot"><a href="forgot-password.html">Forgot your password?</a></p>
       <p class="login-help">Access is available to active Reframe Life clients. If you need an account, please contact us.</p>
     </div>
     <a class="login-back" href="../index.html">Return to the main website</a>
@@ -67,6 +68,13 @@
           <a href="#planning" class="sidebar-link" data-section="planning">Meal planning</a>
           <a href="onboarding.html" class="sidebar-link">My questionnaire</a>
           <a href="#adminPanel" class="sidebar-link admin-sidebar-link" id="sidebarAdmin" data-section="adminPanel" hidden><span>⚙</span> Admin tools</a>
+        </nav>
+        <nav class="sidebar-nav admin-places-nav" id="adminPlacesNav" aria-label="Admin hub" hidden>
+          <a href="#hub-today" data-place-link="today">Today <span data-count="today" hidden></span></a>
+          <a href="#hub-applications" data-place-link="applications">Applications <span data-count="applications" hidden></span></a>
+          <a href="#hub-clients" data-place-link="clients">Clients</a>
+          <a href="#hub-recipes" data-place-link="recipes">Recipes</a>
+          <a href="#hub-settings" data-place-link="settings">Settings</a>
         </nav>
         <div class="sidebar-note"><span>✦</span><p>Small steps.<br><em>Lasting habits.</em></p></div>
       </aside>
@@ -149,22 +157,18 @@
 
 
       <section class="admin-panel" id="adminPanel" hidden>
-        <div class="admin-heading">
-          <div><p class="eyebrow">PRIVATE ADMIN AREA</p><h2>Your admin <em>workspace.</em></h2><p class="section-intro">Everything you need to look after Reframe Life, gathered into simple sections. Open only what you need.</p></div>
-          <span class="admin-tag">ADMIN ONLY</span>
-        </div>
-        <div class="admin-top-dashboard-grid">
+        <section class="admin-place" data-place="today" aria-labelledby="place-today" hidden>
+        <div class="admin-place-heading"><div><h2 id="place-today" tabindex="-1">today</h2><p id="adminTodayDate"></p></div><svg class="admin-sparkle" viewBox="0 0 100 100" aria-hidden="true"><path d="M72 17A40 40 0 1 0 89 42M69 24A33 33 0 1 0 82 44"/><path class="star" d="M80 13c1 10 4 13 14 14-10 1-13 4-14 14-1-10-4-13-14-14 10-1 13-4 14-14Z"/></svg></div>
         <section class="admin-task-centre" id="adminTaskCentre">
-          <div class="admin-task-centre-heading"><div><p class="eyebrow">YOUR DAILY OVERVIEW</p><h3>My tasks</h3><p>One place for client actions, follow-ups and the little things you want to remember.</p></div><button type="button" class="admin-save" id="openAdminTaskEditor">+ Add a task</button></div>
+          <div class="admin-task-centre-heading"><div><h3>Your jobs</h3></div><button type="button" class="admin-save" id="openAdminTaskEditor">Add my own job</button></div>
           <div class="admin-task-summary" id="adminTaskSummary">Loading your tasks…</div>
-          <div class="admin-task-progress" aria-label="Task completion progress"><div class="admin-task-progress-label"><span id="adminTaskProgressLabel">Getting your task progress…</span><strong id="adminTaskProgressPercent">0%</strong></div><progress id="adminTaskProgress" max="100" value="0">0%</progress></div>
           <div id="adminTaskList" class="admin-task-list"></div>
-          <details class="admin-completed-tasks"><summary>Completed tasks <span id="adminCompletedCount">(0)</span></summary><div id="adminCompletedTaskList"></div></details>
+          <details class="admin-completed-tasks"><summary>Finished jobs <span id="adminCompletedCount">(0)</span></summary><div class="admin-task-progress" aria-label="Task completion progress"><div class="admin-task-progress-label"><span id="adminTaskProgressLabel">Getting your task progress…</span><strong id="adminTaskProgressPercent">0%</strong></div><progress id="adminTaskProgress" max="100" value="0">0%</progress></div><div id="adminCompletedTaskList"></div></details>
           <p id="adminTaskMessage" class="admin-status" role="status" aria-live="polite"></p>
         </section>
         <section class="admin-overview" id="adminOverview" aria-labelledby="adminOverviewTitle">
           <div class="admin-overview-heading">
-            <div><p class="eyebrow">AT A GLANCE</p><h3 id="adminOverviewTitle">Your Reframe Life overview</h3><p>See how things are moving across your clients and coaching.</p></div>
+            <div><h3 id="adminOverviewTitle">At a glance</h3></div>
             <button type="button" class="admin-row-button" id="refreshAdminOverview">Refresh overview</button>
           </div>
           <div class="admin-overview-grid" id="adminOverviewGrid" aria-live="polite">
@@ -172,30 +176,59 @@
           </div>
           <p class="admin-overview-updated" id="adminOverviewUpdated" role="status" aria-live="polite"></p>
         </section>
-        <section class="admin-client-directory" id="adminClientDirectory" aria-labelledby="adminClientDirectoryTitle">
-          <div class="admin-client-directory-heading"><div><p class="eyebrow">YOUR PEOPLE</p><h3 id="adminClientDirectoryTitle">Client directory</h3><p>Find a client and see their coaching journey at a glance.</p></div><button type="button" class="admin-row-button" id="refreshClientDirectory">Refresh directory</button></div>
-          <div class="admin-client-directory-tools"><label class="admin-client-search"><span aria-hidden="true">⌕</span><input id="clientDirectorySearch" type="search" placeholder="Search clients by name…" aria-label="Search clients by name"></label><label class="admin-client-filter-label" for="clientDirectoryStatus">Show</label><select id="clientDirectoryStatus" class="admin-client-filter"><option value="all">All clients</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="clientDirectoryCount" class="admin-client-count"></span></div>
-          <p id="clientDirectoryMessage" class="admin-status" role="status" aria-live="polite">Your clients will appear here.</p><div id="clientDirectoryGrid" class="admin-client-directory-grid"></div>
-          <section id="clientProfilePanel" class="admin-client-profile" aria-live="polite" hidden><div class="admin-client-profile-heading"><div><p class="eyebrow">CLIENT PROFILE</p><h4 id="clientProfileName">Client name</h4><p id="clientProfileMeta"></p></div><button type="button" class="admin-menu-close" id="closeClientProfile" aria-label="Close client profile">×</button></div><div id="clientProfileSummary" class="admin-client-profile-grid"></div><div class="admin-client-profile-links"><a href="#adminQuestionnaires">Questionnaires</a><a href="#adminProgrammeReadiness">Programme readiness</a><a href="#adminWeeklyCheckins">Weekly check-ins</a><a href="#adminProgressReviews">Progress reviews</a><a href="#adminCommunications">Communications</a><a href="#adminDataRetention">Coaching &amp; retention</a></div><p class="admin-client-profile-note">These shortcuts take you to the relevant workspace sections. Client information is only shown in this private admin area.</p></section>
         </section>
-        </div>
+        <section class="admin-place" data-place="applications" aria-labelledby="place-applications" hidden>
+        <div class="admin-place-heading"><div><h2 id="place-applications" tabindex="-1">applications</h2><p>People who’d like to work with you.</p></div></div>
         <section class="admin-task-centre" id="adminApplications" aria-labelledby="adminApplicationsTitle">
-          <div class="admin-task-centre-heading"><div><p class="eyebrow">NEW PEOPLE</p><h3 id="adminApplicationsTitle">Applications</h3><p>Read what people told you on the website, then accept or decline. You check and send each email yourself.</p></div><button type="button" class="admin-row-button" id="refreshApplications">Refresh applications</button></div>
+          <div class="admin-task-centre-heading"><div><h3 id="adminApplicationsTitle">To read</h3><p>Read what people told you on the website, then accept or decline. You check and send each email yourself.</p></div><button type="button" class="admin-row-button" id="refreshApplications">Refresh applications</button></div>
           <p id="applicationsMessage" class="admin-status" role="status" aria-live="polite">Applications will appear here.</p>
           <p id="applicationsJanuary" class="admin-status" hidden></p>
           <div id="applicationsNew" class="onboarding-admin-list"></div>
           <details class="admin-completed-tasks"><summary>Decided <span id="applicationsDecidedCount">(0)</span></summary><div id="applicationsDecided" class="onboarding-admin-list"></div></details>
         </section>
-        <details class="admin-coaching-calendar admin-calendar-collapsible" id="adminCoachingCalendar"><summary class="admin-calendar-summary"><span><span class="eyebrow">DATES THAT MATTER</span><strong>Coaching calendar</strong><small>Programme starts, four-week milestones and estimated coaching end dates.</small></span><span class="admin-calendar-chevron" aria-hidden="true">⌄</span></summary><div class="admin-calendar-content"><div class="admin-calendar-refresh-row"><button type="button" class="admin-row-button" id="refreshCoachingCalendar">Refresh calendar</button></div><div class="admin-calendar-toolbar"><div class="admin-calendar-month-controls"><button type="button" id="calendarPrevious">‹</button><strong id="calendarMonthLabel"></strong><button type="button" id="calendarNext">›</button><button type="button" id="calendarToday">Today</button></div><label>Show <select id="calendarEventFilter"><option value="all">All coaching dates</option><option value="start">Programme starts</option><option value="review">Four-week milestones</option><option value="end">Programme ends</option></select></label></div><p id="coachingCalendarMessage" class="admin-status">Loading coaching dates…</p><div class="admin-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="admin-calendar-grid" id="coachingCalendarGrid"></div><div class="admin-calendar-agenda"><div><h4 id="calendarAgendaTitle">Upcoming coaching dates</h4><p>Select a date to see its coaching milestones.</p></div><div id="coachingCalendarAgenda"></div></div><div class="admin-calendar-legend"><span>Programme start · Four-week milestone · Estimated programme end</span></div></div></details>
-        <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="Open workspace menu" aria-controls="adminSideMenu" aria-expanded="false"><span></span><span></span><span></span></button>
-        <div class="admin-menu-backdrop" id="adminMenuBackdrop" hidden></div>
-        <aside class="admin-side-menu" id="adminSideMenu" aria-label="Workspace navigation" aria-hidden="true" inert>
-          <div class="admin-side-menu-heading"><div><p class="eyebrow">REFRAME LIFE</p><h3>Workspace menu</h3></div><button type="button" id="adminMenuClose" class="admin-menu-close" aria-label="Close workspace menu">×</button></div>
-          <p class="admin-side-menu-label">YOUR SECTIONS</p>
-          <nav class="admin-side-menu-links" aria-label="Admin workspace sections">
-            <a href="#adminTaskCentre">My tasks</a><a href="#adminOverview">Overview</a><a href="#adminApplications">Applications</a><a href="#adminClientDirectory">Clients</a><a href="#adminCoachingCalendar">Calendar</a><a href="#adminCoachingOverview">Coaching</a><a href="#adminProgrammeReadiness">Programmes</a><a href="#adminWeeklyCheckins">Check-ins</a><a href="#adminProgressReviews">Reviews</a><a href="#adminCommunications">Communications</a><a href="#adminQuestionnaires">Questionnaires</a><a href="#recipeAdminForm">Recipe Bank</a><a href="#adminDataRetention">Data retention</a>
-          </nav><p class="admin-side-menu-foot">A little shortcut to everything you need.</p>
-        </aside>
+        </section>
+        <section class="admin-place" data-place="clients" aria-labelledby="place-clients" hidden>
+        <div class="admin-place-heading"><div><h2 id="place-clients" tabindex="-1">clients</h2><p>Choose a name, or open the part you need.</p></div></div>
+        <section class="admin-client-directory" id="adminClientDirectory" aria-labelledby="adminClientDirectoryTitle">
+          <div class="admin-client-directory-heading"><div><h3 id="adminClientDirectoryTitle">Everyone</h3></div><button type="button" class="admin-row-button" id="refreshClientDirectory">Refresh directory</button></div>
+          <div class="admin-client-directory-tools"><label class="admin-client-search"><span aria-hidden="true">⌕</span><input id="clientDirectorySearch" type="search" placeholder="Search clients by name…" aria-label="Search clients by name"></label><label class="admin-client-filter-label" for="clientDirectoryStatus">Show</label><select id="clientDirectoryStatus" class="admin-client-filter"><option value="all">All clients</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="clientDirectoryCount" class="admin-client-count"></span></div>
+          <p id="clientDirectoryMessage" class="admin-status" role="status" aria-live="polite">Your clients will appear here.</p><div id="clientDirectoryGrid" class="admin-client-directory-grid"></div>
+          <section id="clientProfilePanel" class="admin-client-profile" aria-live="polite" hidden><div class="admin-client-profile-heading"><div><p class="eyebrow">CLIENT PROFILE</p><h4 id="clientProfileName">Client name</h4><p id="clientProfileMeta"></p></div><button type="button" class="admin-menu-close" id="closeClientProfile" aria-label="Close client profile">×</button></div><div id="clientProfileSummary" class="admin-client-profile-grid"></div><div class="admin-client-profile-links"><a href="#adminQuestionnaires">Questionnaires</a><a href="#adminProgrammeReadiness">Programme</a><a href="#adminWeeklyCheckins">Weekly check-ins</a><a href="#adminProgressReviews">Progress reviews</a><a href="#adminCommunications">Communications</a><a href="#adminDataRetention">End date</a></div></section>
+        </section>
+        <div class="admin-list-wrap checkin-admin-wrap" id="adminWeeklyCheckins">
+          <div class="admin-submissions-heading"><div><h3>Weekly client check-ins</h3><p class="section-intro">Review clients' wellbeing ratings, wins and requests for support.</p></div><button type="button" class="admin-row-button" id="refreshCheckins">Refresh check-ins</button></div>
+          <p id="checkinAdminMessage" class="admin-status" role="status" aria-live="polite">Check-ins will appear here.</p>
+          <div id="checkinAdminList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap programme-readiness-wrap" id="adminProgrammeReadiness">
+          <div class="admin-submissions-heading"><div><h3>Programme readiness</h3><p class="section-intro">Mark a client's programme as ready once you've finished preparing and shared it with them.</p></div><button type="button" class="admin-row-button" id="refreshProgrammeReadiness">Refresh clients</button></div>
+          <p id="programmeReadinessMessage" class="admin-status" role="status" aria-live="polite">Client questionnaires will appear here.</p>
+          <div id="programmeReadinessList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap onboarding-admin-wrap" id="adminQuestionnaires">
+          <div class="admin-submissions-heading"><div><h3>Client questionnaires</h3><p class="section-intro">Private submissions from clients with paid or active programmes.</p></div><button type="button" class="admin-row-button" id="refreshOnboarding">Refresh submissions</button></div>
+          <p id="onboardingAdminMessage" class="admin-status" role="status" aria-live="polite">Submissions will appear here.</p>
+          <div id="onboardingAdminList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap progress-review-admin-wrap" id="adminProgressReviews"><div class="admin-submissions-heading"><div><h3>Four-week progress reviews</h3><p class="section-intro">Bring together a client’s recent check-ins and record progress and next steps.</p></div><button type="button" class="admin-row-button" id="refreshProgressReviews">Refresh reviews</button></div><p id="progressReviewAdminMessage" class="admin-status" role="status" aria-live="polite">Choose a client to begin.</p><div id="progressReviewAdmin"></div></div><div class="admin-list-wrap coaching-overview-wrap" id="adminCoachingOverview">
+          <div class="admin-submissions-heading"><div><h3>Coaching overview</h3><p class="section-intro">Where each coaching client is in their plan, with links to their programme and reviews.</p></div><button type="button" class="admin-row-button" id="refreshCoachingOverview">Refresh clients</button></div>
+          <p id="coachingOverviewMessage" class="admin-status" role="status" aria-live="polite">Ongoing coaching clients will appear here.</p>
+          <div id="coachingOverviewList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap client-communications-wrap" id="adminCommunications">
+          <div class="admin-submissions-heading"><div><h3>Messages to send</h3><p class="section-intro">Keep track of welcome messages, programme emails, progress follow-ups and coaching end messages.</p></div><button type="button" class="admin-row-button" id="refreshClientCommunications">Refresh tasks</button></div>
+          <form id="clientCommunicationForm" class="communication-form">
+            <label>Client<select id="communicationClient" required><option value="">Loading clients…</option></select></label>
+            <label>Message type<select id="communicationType" required><option>Welcome message</option><option>Programme email</option><option>Progress review follow-up</option><option>Coaching ending message</option><option>Other</option></select></label>
+            <label class="communication-details-field">What do you need to send?<textarea id="communicationDetails" rows="2" maxlength="1000" placeholder="A short reminder of what the message needs to include…"></textarea></label>
+            <div class="communication-form-actions"><button type="submit" class="admin-save" id="saveCommunicationTask">Add to to-do list</button><p id="communicationFormMessage" role="status" aria-live="polite"></p></div>
+          </form>
+          <p id="clientCommunicationsMessage" class="admin-status" role="status" aria-live="polite">Your communication tasks will appear here.</p>
+          <p class="communication-central-note">Outstanding messages are shown in <a href="#adminTaskCentre">Today</a>. Sent messages are included in the completed task history there.</p>
+        </div>
+        </section>
+        <section class="admin-place" data-place="recipes" aria-labelledby="place-recipes" hidden>
+        <div class="admin-place-heading"><div><h2 id="place-recipes" tabindex="-1">recipes</h2><p>Everything in The Reframe Kitchen. <button type="button" class="admin-link" data-client-view="recipes">See it as clients do</button></p></div></div>
         <form id="recipeAdminForm" class="admin-form">
           <input type="hidden" id="adminRecipeId">
           <div class="admin-form-grid">
@@ -215,43 +248,17 @@
           <label class="admin-publish"><input id="adminPublished" type="checkbox"> Publish this recipe so active clients can see it</label>
           <div class="admin-actions"><button class="admin-save" type="submit" id="adminSave">Save recipe</button><button class="admin-cancel" type="button" id="adminCancel" hidden>Cancel edit</button><span id="adminMessage" role="status" aria-live="polite"></span></div>
         </form>
-        <div class="admin-list-wrap"><h3>Your recipes</h3><div id="adminRecipeList" class="admin-recipe-list"></div></div>
-        <div class="admin-list-wrap checkin-admin-wrap" id="adminWeeklyCheckins">
-          <div class="admin-submissions-heading"><div><h3>Weekly client check-ins</h3><p class="section-intro">Review clients' wellbeing ratings, wins and requests for support.</p></div><button type="button" class="admin-row-button" id="refreshCheckins">Refresh check-ins</button></div>
-          <p id="checkinAdminMessage" class="admin-status" role="status" aria-live="polite">Check-ins will appear here.</p>
-          <div id="checkinAdminList" class="onboarding-admin-list"></div>
-        </div>
-        <div class="admin-list-wrap progress-review-admin-wrap" id="adminProgressReviews"><div class="admin-submissions-heading"><div><h3>Four-week progress reviews</h3><p class="section-intro">Bring together a client’s recent check-ins and record progress and next steps.</p></div><button type="button" class="admin-row-button" id="refreshProgressReviews">Refresh reviews</button></div><p id="progressReviewAdminMessage" class="admin-status" role="status" aria-live="polite">Choose a client to begin.</p><div id="progressReviewAdmin"></div></div><div class="admin-list-wrap coaching-overview-wrap" id="adminCoachingOverview">
-          <div class="admin-submissions-heading"><div><h3>Coaching overview</h3><p class="section-intro">A simple timeline for active six-month clients, with programme access and links to their progress reviews.</p></div><button type="button" class="admin-row-button" id="refreshCoachingOverview">Refresh clients</button></div>
-          <p id="coachingOverviewMessage" class="admin-status" role="status" aria-live="polite">Ongoing coaching clients will appear here.</p>
-          <div id="coachingOverviewList" class="onboarding-admin-list"></div>
-        </div>
-        <div class="admin-list-wrap programme-readiness-wrap" id="adminProgrammeReadiness">
-          <div class="admin-submissions-heading"><div><h3>Programme readiness</h3><p class="section-intro">Mark a client's programme as ready once you've finished preparing and shared it with them.</p></div><button type="button" class="admin-row-button" id="refreshProgrammeReadiness">Refresh clients</button></div>
-          <p id="programmeReadinessMessage" class="admin-status" role="status" aria-live="polite">Client questionnaires will appear here.</p>
-          <div id="programmeReadinessList" class="onboarding-admin-list"></div>
-        </div>
+        <div class="admin-list-wrap" id="adminRecipeBank"><h3>Your recipes</h3><div id="adminRecipeList" class="admin-recipe-list"></div></div>
+        </section>
+        <section class="admin-place" data-place="settings" aria-labelledby="place-settings" hidden>
+        <div class="admin-place-heading"><div><h2 id="place-settings" tabindex="-1">settings</h2><p>Things you’ll only need now and then.</p></div></div>
+        <details class="admin-coaching-calendar admin-calendar-collapsible" id="adminCoachingCalendar"><summary class="admin-calendar-summary"><span><span class="eyebrow">DATES THAT MATTER</span><strong>Coaching calendar</strong><small>Programme starts, four-week milestones and estimated coaching end dates.</small></span><span class="admin-calendar-chevron" aria-hidden="true">⌄</span></summary><div class="admin-calendar-content"><div class="admin-calendar-refresh-row"><button type="button" class="admin-row-button" id="refreshCoachingCalendar">Refresh calendar</button></div><div class="admin-calendar-toolbar"><div class="admin-calendar-month-controls"><button type="button" id="calendarPrevious">‹</button><strong id="calendarMonthLabel"></strong><button type="button" id="calendarNext">›</button><button type="button" id="calendarToday">Today</button></div><label>Show <select id="calendarEventFilter"><option value="all">All coaching dates</option><option value="start">Programme starts</option><option value="review">Four-week milestones</option><option value="end">Programme ends</option></select></label></div><p id="coachingCalendarMessage" class="admin-status">Loading coaching dates…</p><div class="admin-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="admin-calendar-grid" id="coachingCalendarGrid"></div><div class="admin-calendar-agenda"><div><h4 id="calendarAgendaTitle">Upcoming coaching dates</h4><p>Select a date to see its coaching milestones.</p></div><div id="coachingCalendarAgenda"></div></div><div class="admin-calendar-legend"><span>Programme start · Four-week milestone · Estimated programme end</span></div></div></details>
         <div class="admin-list-wrap client-retention-admin-wrap" id="adminDataRetention">
           <div class="admin-submissions-heading"><div><h3>Coaching end dates &amp; data retention</h3><p class="section-intro">When a client's coaching has actually ended, record the date here. Their coaching information is then due for secure deletion six months later. Payment and accounting records are kept separately.</p></div><button type="button" class="admin-row-button" id="refreshClientRetentionAdmin">Refresh clients</button></div>
           <p id="clientRetentionAdminMessage" class="admin-status" role="status" aria-live="polite">Client retention dates will appear here.</p>
           <div id="clientRetentionAdminList" class="onboarding-admin-list"></div>
         </div>
-        <div class="admin-list-wrap onboarding-admin-wrap" id="adminQuestionnaires">
-          <div class="admin-submissions-heading"><div><h3>Client questionnaires</h3><p class="section-intro">Private submissions from clients with paid or active programmes.</p></div><button type="button" class="admin-row-button" id="refreshOnboarding">Refresh submissions</button></div>
-          <p id="onboardingAdminMessage" class="admin-status" role="status" aria-live="polite">Submissions will appear here.</p>
-          <div id="onboardingAdminList" class="onboarding-admin-list"></div>
-        </div>
-        <div class="admin-list-wrap client-communications-wrap" id="adminCommunications">
-          <div class="admin-submissions-heading"><div><h3>Client communications</h3><p class="section-intro">Keep track of welcome messages, programme emails, progress follow-ups and coaching end messages.</p></div><button type="button" class="admin-row-button" id="refreshClientCommunications">Refresh tasks</button></div>
-          <form id="clientCommunicationForm" class="communication-form">
-            <label>Client<select id="communicationClient" required><option value="">Loading clients…</option></select></label>
-            <label>Message type<select id="communicationType" required><option>Welcome message</option><option>Programme email</option><option>Progress review follow-up</option><option>Coaching ending message</option><option>Other</option></select></label>
-            <label class="communication-details-field">What do you need to send?<textarea id="communicationDetails" rows="2" maxlength="1000" placeholder="A short reminder of what the message needs to include…"></textarea></label>
-            <div class="communication-form-actions"><button type="submit" class="admin-save" id="saveCommunicationTask">Add to to-do list</button><p id="communicationFormMessage" role="status" aria-live="polite"></p></div>
-          </form>
-          <p id="clientCommunicationsMessage" class="admin-status" role="status" aria-live="polite">Your communication tasks will appear here.</p>
-          <p class="communication-central-note">Outstanding messages are shown in <a href="#adminTaskCentre">My Tasks at the top of this page</a>. Sent messages are included in the completed task history there.</p>
-        </div>
+        </section>
       </section>
 
       <section class="section recipes-section" id="recipes">
@@ -331,13 +338,13 @@
     <p class="dialog-footnote">Sample recipe preview. Final quantities and nutrition information should be verified before client use.</p>
   </dialog>
   <script src="demo-data.js"></script>
-  <script src="client-hub.js?v=20261226-applications-1"></script>
-  <script src="client-communications.js?v=20261123-task-shortcuts-1"></script>
-  <script src="admin-tasks.js?v=20261123-task-shortcuts-1"></script>
-  <script src="admin-onboarding.js?v=20261123-task-shortcuts-1"></script>
-  <script src="admin-overview.js?v=20261226-applications-1"></script>
-  <script src="admin-applications.js?v=20261226-applications-1"></script>
-  <script src="admin-sidebar.js?v=20261123-sidebar-2"></script>
-  <script src="admin-client-directory.js?v=20261123-client-directory-1"></script><script src="admin-coaching-calendar.js?v=20261123-in-app-1"></script>
+  <script src="client-hub.js?v=20261226-places-1"></script>
+  <script src="client-communications.js?v=20261226-places-1"></script>
+  <script src="admin-tasks.js?v=20261226-forgot-1"></script>
+  <script src="admin-onboarding.js?v=20261226-forgot-1"></script>
+  <script src="admin-overview.js?v=20261226-places-1"></script>
+  <script src="admin-applications.js?v=20261226-places-1"></script>
+  <script src="admin-sidebar.js?v=20261226-places-1"></script>
+  <script src="admin-client-directory.js?v=20261226-places-1"></script><script src="admin-coaching-calendar.js?v=20261226-places-1"></script>
 </body>
 </html>
