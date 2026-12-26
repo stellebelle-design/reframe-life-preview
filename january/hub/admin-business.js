@@ -69,34 +69,36 @@
   people.append(el("h4","admin-task-group","on each plan"),list);
  }
 
- async function showJanuary(paid){
+ async function showJanuary(coaching,programme){
   const section=january.closest("section");
   section.hidden=Date.now()>=Date.UTC(2027,1,1);
   if(section.hidden)return;
   const {data,error}=await db.from("enquiries").select("id").eq("status","accepted").eq("january_price",true);
   if(error)throw error;
-  const offered=(data||[]).length;
-  if(!paid?.max){january.replaceChildren(el("p",null,"You’ve offered the January price to "+offered+" of 5 people. Paid places will show here once the offer is set up in Stripe."));return;}
-  january.replaceChildren(figures(
-   figure(Math.max(0,paid.max-paid.used),"Places left","Out of "+paid.max),
-   figure(paid.used,"Paid"),
-   figure(offered,"Offered by you","Not everyone you offer it to will have paid yet")));
+  const offered=(data||[]).length,left=x=>figure(Math.max(0,x.max-x.used),"Places left","Out of "+x.max);
+  const missing=text=>el("p","business-note",text+" Paid places will show here once the offer is set up in Stripe.");
+  january.replaceChildren(
+   el("h4","admin-task-group","coaching, 4 and 8 weeks"),
+   coaching?.max?figures(left(coaching),figure(coaching.used,"Paid"),figure(offered,"Offered by you","Not everyone you offer it to will have paid yet"))
+    :missing("You’ve offered the January price to "+offered+" of 5 people."),
+   el("h4","admin-task-group","one-off programme"),
+   programme?.max?figures(left(programme),figure(programme.used,"Paid")):missing("There are 10 places at £25."));
  }
 
  const failed=(root,text)=>error=>{console.error("Business page:",error);root.replaceChildren(el("p","business-note",text));};
  async function load(){
   refresh.disabled=true;
-  let paid=null;
+  let coaching=null,programme=null;
   await Promise.all([
    (async()=>{
     const {data,error}=await db.functions.invoke("hub-admin",{body:{action:"income"}});
     if(error)throw error;
     if(!Array.isArray(data?.months))throw new Error("No figures were returned.");
-    showIncome(data);paid=data.january;
+    showIncome(data);coaching=data.january;programme=data.programme;
    })().catch(failed(income,"Your income couldn’t be loaded just now, so no figures are shown. You can still see it in Stripe.")),
    showClients().catch(failed(people,"Your client numbers couldn’t be loaded just now. Please press Refresh."))
   ]);
-  await showJanuary(paid).catch(failed(january,"The January places couldn’t be loaded just now. Please press Refresh."));
+  await showJanuary(coaching,programme).catch(failed(january,"The January places couldn’t be loaded just now. Please press Refresh."));
   refresh.disabled=false;
  }
  refresh.addEventListener("click",load);
