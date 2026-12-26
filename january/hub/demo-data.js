@@ -45,7 +45,17 @@ function Q(n){let f=[],op="s",pl,one=0,ord=[],conf;const o={select(){return o},e
 then(a,b){let t=T[n]||(T[n]=[]),r;const m=x=>f.every(g=>g(x));if(op==="s")r=t.filter(m).slice();if(op==="u"){r=t.filter(m);r.forEach(x=>Object.assign(x,pl))}if(op==="i"){r=[{id:"n"+idn++,created_at:new Date().toISOString(),status:"open",...pl}];t.push(...r)}if(op==="x"){let e=t.find(x=>conf.every(k=>x[k]===pl[k]));if(e)Object.assign(e,pl);else t.push(e={id:"n"+idn++,created_at:new Date().toISOString(),...pl});r=[e]}if(op==="d"){r=t.filter(m);T[n]=t.filter(x=>!m(x))}
 ord.reverse().forEach(([k,asc])=>r.sort((x,y)=>String(x[k]).localeCompare(String(y[k]))*(asc?1:-1)));return pageLoaded.then(()=>({data:one?(r[0]||null):r,error:null})).then(a,b)}};return o}
 const s={user:{id:"demo-admin",email:"demo@example.com"}};
-window.supabase={createClient:()=>({from:Q,rpc:async()=>({data:[],error:null}),functions:{invoke:async()=>({data:{copy:null},error:null})},storage:{from:()=>({})},auth:{getSession:async()=>({data:{session:s}}),getUser:async()=>({data:{user:s.user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({}),signInWithPassword:async()=>({data:{session:s}})}})};
+const madeUpPeople=()=>({clients:[["u1","Maya Hughes"],["u2","Priya Shah"],["u3","Tom Ellis"],["u4","Hannah Cole"],["u5","Ella Frost"],["u6","Grace Lin"]].map(([user_id,name])=>({user_id,name,email:name.split(" ")[0].toLowerCase()+"@example.com"})),
+applications:T.enquiries.filter(x=>x.status==="accepted").map(x=>({id:x.id,paid:false}))});
+// Made-up income that matches the made-up clients: [pounds, days ago, refunded?]
+function madeUpMonths(){const months={};[[99,43],[99,13],[219,23],[119,16],[309,5],[119,1],[30,30],[30,28],[30,28,true]].forEach(([p,ago,back])=>{
+const x=new Date(Date.now()-ago*864e5),k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),m=months[k]||(months[k]={month:k,received:0,refunded:0,fees:0});
+if(back)m.refunded+=p*100;else{m.received+=p*100;m.fees+=Math.round(p*1.5+20);}});return Object.values(months).sort((a,b)=>b.month.localeCompare(a.month));}
+T.client_access.push({user_id:"u6",status:"active"});
+T.client_purchases.push({id:"pu6",user_id:"u6",product_key:"personalised_programme",payment_status:"paid",created_at:t(-30)},{id:"pu7",user_id:"u6",product_key:"personalised_programme",payment_status:"refunded",created_at:t(-28)});
+T.client_onboarding.push({id:"ou6",purchase_id:"pu6",user_id:"u6",product_key:"personalised_programme",responses:q("Grace Lin","Learn a simple gym routine"),health_responses:{details:"None to mention"},health_information_consent:true,health_information_consented_at:t(-29),submitted_at:t(-29)});
+T.client_programme_readiness.push({purchase_id:"pu6",user_id:"u6",is_ready:true,updated_at:t(-25)});
+window.supabase={createClient:()=>({from:Q,rpc:async(name,v)=>{const t=T.retention||(T.retention=[]);if(name==="record_client_coaching_end")t.push({user_id:v.p_user_id,coaching_ended_at:v.p_coaching_ended_at});return{data:t,error:null}},functions:{invoke:async (name,options)=>({data:options?.body?.action==="people"?madeUpPeople():options?.body?.action==="income"?{live:true,january:{used:0,max:5},months:madeUpMonths()}:{copy:null},error:null})},storage:{from:()=>({})},auth:{getSession:async()=>({data:{session:s}}),getUser:async()=>({data:{user:s.user}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({}),signInWithPassword:async()=>({data:{session:s}})}})};
 })();
 document.addEventListener("DOMContentLoaded", () => {
   const banner = document.createElement("p");

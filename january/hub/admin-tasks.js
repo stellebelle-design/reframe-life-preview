@@ -5,7 +5,7 @@
  if(!db||!root||!dialog||!form)return;
  const $=id=>document.getElementById(id);
  const clientSelect=$("adminTaskClient"),titleInput=$("adminTaskTitle"),categoryInput=$("adminTaskCategory"),dueInput=$("adminTaskDue"),detailsInput=$("adminTaskDetails"),idInput=$("adminTaskId"),save=$("saveAdminTask");
- let clientNames=new Map();
+ let clientNames=new Map(),jobEmails=new Map(),jobWording=new Map(),waitingFor=[];
  // Monday to Friday. Bank holidays are not skipped, so a date can be early but never late.
  window.reframeWorkingDaysAfter=(from,days)=>{
   const d=new Date(from);
@@ -37,8 +37,8 @@
  }
  function renderTask(task,done=false){
   const row=el("article","admin-task-row"+(done?" is-completed":""));row.dataset.overdue=!done&&task.due_date&&task.due_date<today()?"true":"false";
-  // Jobs the hub creates finish by themselves once the work is done; only messages and your own jobs are ticked off.
-  const automatic=task.task_type==="workflow",canTick=!automatic||task.source_key?.startsWith("communication:");
+  // Jobs the hub creates finish by themselves where it can tell. Emails, calls and your own jobs are ticked off.
+  const automatic=task.task_type==="workflow",canTick=!automatic||task.source_key?.startsWith("communication:")||window.reframeTickedByHand(task.source_key);
   const check=el("input","admin-task-check");check.type="checkbox";check.checked=done;check.setAttribute("aria-label",done?"Reopen task":"Mark task complete");
   check.addEventListener("change",()=>updateStatus(task,check.checked?"completed":"open"));
   const main=el("div","admin-task-main");main.append(el("strong",null,task.title));
@@ -60,6 +60,18 @@
    actions.append(button);
   };
   if(task.category==="Programme preparation"&&task.source_key?.startsWith("programme-preparation:")&&!done)addOpenAction("Read answers","openAdminProgrammePreparationForTask");
+  if(task.source_key?.startsWith("programme-preparation:")&&!done)addOpenAction("Their programme","openAdminProgrammeForTask");
+  if(task.source_key?.startsWith("start-date:")&&!done)addOpenAction("Choose date","openAdminProgrammeForTask");
+  if(task.source_key?.startsWith("finished:")&&!done){
+   const record=el("button","admin-save","Record it");record.type="button";
+   record.addEventListener("click",()=>window.showAdminSection?.("adminDataRetention"));actions.append(record);
+  }
+  const mail=!done&&jobEmails.get(task.source_key);
+  if(mail){
+   const write=el("a","admin-save","Write the email");write.target="_blank";write.rel="noopener noreferrer";
+   write.href="https://mail.google.com/mail/?"+new URLSearchParams({view:"cm",fs:"1",to:mail.to,su:mail.subject,body:mail.body});
+   actions.append(write);
+  }
   if(task.category==="Client follow-up"&&task.source_key?.startsWith("weekly-checkin-feedback:")&&!done)addOpenAction("Reply","openAdminCheckinForTask");
   if(task.category==="Communication"&&task.source_key?.startsWith("communication:")&&!done)addOpenAction("Open","openAdminCommunicationForTask");
   if(automatic&&task.category==="Progress review"&&!done){
@@ -93,7 +105,8 @@
   }
   const patch={status:next,completed_at:next==="completed"?new Date().toISOString():null,updated_at:new Date().toISOString()};
   const {error}=await db.from("admin_tasks").update(patch).eq("id",task.id);
-  if(error){status.textContent="Couldn't update that task. Please refresh and try again.";await load();return;}await load();
+  if(error){status.textContent="Couldn't update that task. Please refresh and try again.";await load();return;}
+  await window.loadAdminTasks(); // Ticking one step off can bring up the next.
  }
  // Applications are shown straight from their own table, so deleting one leaves no copy of the name here.
  async function applicationJobs(){
@@ -108,7 +121,8 @@
    if(error)throw error;
    let applications=[];
    try{applications=await applicationJobs();}catch(error){console.error("Could not load applications for Today:",error);status.textContent="New applications couldn’t be added to this list. Please check Applications.";}
-   const tasks=data||[],open=[...applications,...tasks.filter(x=>x.status==="open")],done=tasks.filter(x=>x.status==="completed");
+   // Names from the website forms are added here, not saved, so deleting a form leaves no copy.
+   const tasks=(data||[]).map(x=>({...x,...jobWording.get(x.source_key)})),open=[...applications,...tasks.filter(x=>x.status==="open")],done=tasks.filter(x=>x.status==="completed");
    open.sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")||a.created_at.localeCompare(b.created_at));
    done.sort((a,b)=>(b.completed_at||"").localeCompare(a.completed_at||""));
    const now=open.filter(x=>x.due_date&&x.due_date<=today());
@@ -121,7 +135,11 @@
    [["For today",now],["Coming up",open.filter(x=>x.due_date>today())],["Whenever you’re ready",open.filter(x=>!x.due_date)]].forEach(([title,list])=>{
     if(list.length)root.append(el("h4","admin-task-group",title),...list.map(x=>renderTask(x)));
    });
-   if(!open.length)root.append(el("p","communication-empty","Nothing is waiting for you. New applications, check-ins and plans to write will appear here."));
+   if(!open.length)root.append(el("p","communication-empty","Nothing is waiting for you. Each person’s next step will appear here."));
+   if(waitingFor.length){
+    const list=el("ul","admin-waiting");list.append(...waitingFor.map(text=>el("li",null,text)));
+    root.append(el("h4","admin-task-group","Waiting for"),list);
+   }
    completedRoot.replaceChildren(...done.map(x=>renderTask(x,true)));$("adminCompletedCount").textContent="("+done.length+")";
   }catch(error){console.error("Could not load admin tasks:",error);summary.textContent="We couldn't load your jobs. Please refresh the page and try again.";}
  }
@@ -149,9 +167,14 @@
   const {data:readiness,error:readinessError}=await db.from("client_programme_readiness").select("purchase_id,is_ready");
   if(readinessError)throw readinessError;
   const readyPurchases=new Set((readiness||[]).filter(x=>x.is_ready).map(x=>x.purchase_id));
-  const desired=new Map();
+  const {data:existing,error:existingError}=await db.from("admin_tasks").select("id,source_key,status").eq("task_type","workflow");
+  if(existingError)throw existingError;
+  const finished=new Set((existing||[]).filter(x=>x.status==="completed").map(x=>x.source_key));
+  const steps=await window.reframeNextSteps({finished,names:clientNames});
+  jobEmails=steps.email;jobWording=steps.live;waitingFor=steps.waiting;
+  const desired=new Map(steps.jobs.map(job=>[job.source_key,job]));
   (forms||[]).forEach(form=>{
-   if(!readyPurchases.has(form.purchase_id)){
+   if(!readyPurchases.has(form.purchase_id)&&!steps.refunded.has(form.purchase_id)){
     const key="programme-preparation:"+form.id;
     desired.set(key,{source_key:key,title:"Write "+(clientNames.get(form.user_id)||"client")+"’s programme",category:"Programme preparation",details:"",user_id:form.user_id,due_date:window.reframeWorkingDaysAfter(form.submitted_at,5)});
    }
@@ -160,13 +183,14 @@
   const {data:access,error:accessError}=await db.from("client_access").select("user_id,status").eq("status","active");
   if(accessError)throw accessError;
   const activeIds=[...new Set((access||[]).map(x=>x.user_id).filter(Boolean))];
-  const [{data:schedules,error:scheduleError},{data:reviews,error:reviewError},{data:reflections,error:reflectionError},{data:checkins,error:checkinError}]=await Promise.all([
+  const [{data:purchases,error:purchasesError},{data:schedules,error:scheduleError},{data:reviews,error:reviewError},{data:reflections,error:reflectionError},{data:checkins,error:checkinError}]=await Promise.all([
+   db.from("client_purchases").select("user_id,product_key,created_at").in("product_key",Object.keys(window.reframePlans)).in("payment_status",["paid","active"]).order("created_at",{ascending:false}),
    db.from("client_programme_schedules").select("user_id,programme_start_date"),
    db.from("client_progress_reviews").select("user_id,period_start,period_end,reflection_reviewed_at"),
    db.from("client_progress_reflections").select("user_id,period_start,updated_at"),
    db.from("client_checkins").select("id,user_id,week_start,support_needed,coach_feedback,created_at")
   ]);
-  if(scheduleError)throw scheduleError;if(reviewError)throw reviewError;if(reflectionError)throw reflectionError;if(checkinError)throw checkinError;
+  if(purchasesError)throw purchasesError;if(scheduleError)throw scheduleError;if(reviewError)throw reviewError;if(reflectionError)throw reflectionError;if(checkinError)throw checkinError;
 
   const dateOnly=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
   const periodEndFor=start=>{
@@ -189,6 +213,8 @@
    }
    const start=latest?.period_end?(()=>{const d=new Date(latest.period_end+"T12:00:00");d.setDate(d.getDate()+1);return dateOnly(d);})():(schedules||[]).find(x=>x.user_id===uid)?.programme_start_date;
    if(!start)return;
+   const bought=(purchases||[]).find(x=>x.user_id===uid),planEnd=bought&&window.reframePlanEnd(bought.product_key,(schedules||[]).find(x=>x.user_id===uid)?.programme_start_date);
+   if(planEnd&&start>=planEnd)return; // Their plan has finished, so there are no more reviews.
    const due=periodEndFor(start);
    if(todayKey>=due){
     const hasCheckins=(checkins||[]).some(x=>x.user_id===uid&&x.week_start>=start&&x.week_start<=due);
@@ -211,8 +237,6 @@
    desired.set(key,{source_key:key,title:"Send "+item.communication_type.toLowerCase()+" to "+(clientNames.get(item.user_id)||"client"),category:"Communication",details:item.details||"Tick it off once you’ve sent it.",user_id:item.user_id,due_date:null});
   });
 
-  const {data:existing,error:existingError}=await db.from("admin_tasks").select("id,source_key,status").eq("task_type","workflow");
-  if(existingError)throw existingError;
   for(const [key,task] of desired){
    const prior=(existing||[]).find(row=>row.source_key===key);
    if(prior){

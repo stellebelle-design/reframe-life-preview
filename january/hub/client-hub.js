@@ -433,6 +433,7 @@
     if (adminRecord && window.loadAdminOverview) await window.loadAdminOverview();
     if (adminRecord && window.loadAdminClientDirectory) await window.loadAdminClientDirectory();
     if (adminRecord && window.loadAdminCoachingCalendar) await window.loadAdminCoachingCalendar();
+    if (adminRecord && window.loadAdminBusiness) await window.loadAdminBusiness();
     return true;
   }
 
@@ -877,7 +878,11 @@ window.reframeGetClientNames = async function(userIds){
   const {data,error}=await client.from('client_onboarding').select('user_id,responses,submitted_at').in('user_id',ids).order('submitted_at',{ascending:false});
   if(error)throw error;
   (data||[]).forEach(item=>{if(!result.has(item.user_id)){const name=typeof item.responses?.full_name==='string'&&item.responses.full_name.trim()?item.responses.full_name.trim():(typeof item.responses?.name==='string'?item.responses.name.trim():'');result.set(item.user_id,name||'Client');}});
-  ids.forEach(id=>{if(!result.has(id))result.set(id,'New client (no questionnaire yet)');});
+  const missing=ids.filter(id=>!result.has(id));
+  if(missing.length){
+    const known=new Map(((await window.reframePeople?.())?.clients||[]).map(x=>[x.user_id,x.name||x.email]));
+    missing.forEach(id=>result.set(id,known.get(id)||'New client (no questionnaire yet)'));
+  }
   return result;
 };
 /* Coaching length for each plan. One-off programmes have no end date. */
@@ -886,6 +891,13 @@ window.reframePlans={
   coaching_8_week:{name:"8 weeks of coaching",days:56},
   coaching_12_week:{name:"12 weeks of coaching",days:84},
   coaching_6_month:{name:"6 months of coaching",months:6}
+};
+window.reframePlanEnd=(productKey,start)=>{
+  const plan=window.reframePlans[productKey];
+  if(!plan||!start)return null;
+  const end=new Date(start+"T12:00:00"),day=end.getDate();
+  if(plan.months){end.setMonth(end.getMonth()+plan.months);if(end.getDate()<day)end.setDate(0);}else end.setDate(end.getDate()+plan.days);
+  return [end.getFullYear(),String(end.getMonth()+1).padStart(2,"0"),String(end.getDate()).padStart(2,"0")].join("-");
 };
 /* Estelle's own login needs client_access too, but she isn't a client. Kept if it has a questionnaire (a test client). */
 window.reframeClientsOnly=async function(rows){
@@ -905,6 +917,8 @@ window.reframeClientsOnly=async function(rows){
   const root=document.querySelector("#clientRetentionAdminList");
   const status=document.querySelector("#clientRetentionAdminMessage");
   const refresh=document.querySelector("#refreshClientRetentionAdmin");
+  const addSixMonths=value=>{const d=new Date(value+"T12:00:00"),day=d.getDate();d.setMonth(d.getMonth()+6);if(d.getDate()<day)d.setDate(0);return d;};
+  const showRetentionDate=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
   if(!client||!root||!status)return;
 
   async function load(){
@@ -961,7 +975,7 @@ window.reframeClientsOnly=async function(rows){
               p_coaching_ended_at:endedAt
             });
             if(saveError)throw saveError;
-            message.textContent="Coaching end date saved. The six-month retention period is now recorded.";
+            message.textContent="Coaching end date saved. The six-month retention period is now recorded.";window.refreshAdminToday?.();
             button.textContent="Update end date";
             dates.set(item.user_id,endedAt);
           }catch(error){
@@ -970,7 +984,7 @@ window.reframeClientsOnly=async function(rows){
           }finally{button.disabled=false;}
         });
         label.append(title,input);
-        details.append(heading,meta,label,note,button,message);
+        details.append(heading,meta,label,note,due,button,message);
         row.append(details);root.append(row);
       });
     }catch(error){
@@ -991,7 +1005,6 @@ window.reframeClientsOnly=async function(rows){
   const refresh=document.querySelector("#refreshCoachingOverview");
   if(!client||!root||!status)return;
   const fmt=value=>value?new Date(value+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"Not set";
-  const addMonths=(date,months)=>{const d=new Date(date+"T12:00:00");const day=d.getDate();d.setMonth(d.getMonth()+months);if(d.getDate()<day)d.setDate(0);return d;};
   const dateString=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
   async function load(){
     root.replaceChildren();status.textContent="Loading ongoing coaching clients…";if(refresh)refresh.disabled=true;
@@ -1019,7 +1032,7 @@ window.reframeClientsOnly=async function(rows){
         // pre-programme reviews from the live six-month timeline.
         const clientReviews=start?allClientReviews.filter(review=>review.period_start>=start):allClientReviews;
         const plan=window.reframePlans[active.get(userId).product_key];
-        const end=start?dateString(plan.months?addMonths(start,plan.months):new Date(new Date(start+"T12:00:00").setDate(new Date(start+"T12:00:00").getDate()+plan.days))):null;
+        const end=window.reframePlanEnd(active.get(userId).product_key,start);
         const now=new Date(),today=dateString(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
         const coachingState=!start?"needs-date":today<start?"upcoming":today>=end?"completed":"active";
         const coachingLabels={"needs-date":"START DATE NEEDED",upcoming:"UPCOMING",active:"ACTIVE",completed:"COMPLETED"};
@@ -1116,7 +1129,7 @@ window.reframeClientsOnly=async function(rows){
         const {data:ready,error:readyError}=await client.from("client_programme_readiness")
           .select("is_ready").eq("purchase_id",item.purchase_id).maybeSingle();
         if(readyError)throw readyError;
-        const row=document.createElement("details");row.className="onboarding-submission";
+        const row=document.createElement("details");row.className="onboarding-submission";row.dataset.userId=item.user_id;
         const summary=document.createElement("summary");
         const heading=document.createElement("strong");heading.textContent=displayNames.get(item.user_id)||item.responses?.name||"Client";
         const packageName=document.createElement("span");packageName.textContent=labels[item.product_key]||"Reframe Life programme";
@@ -1145,7 +1158,7 @@ window.reframeClientsOnly=async function(rows){
               }
               startMessage.textContent="Saved and verified. Their review dates and end date are worked out from this.";
               saveStart.textContent="Update start date";
-              window.loadAdminCoachingOverview?.();window.loadAdminCoachingCalendar?.();
+              window.loadAdminCoachingOverview?.();window.loadAdminCoachingCalendar?.();window.refreshAdminToday?.();
             }catch(error){console.error("Could not save programme start date:",error);startMessage.textContent="We couldn't save the date. Please try again.";}
             finally{saveStart.disabled=false;}
           });
@@ -1223,6 +1236,13 @@ window.reframeClientsOnly=async function(rows){
     finally{if(refresh)refresh.disabled=false;}
   }
   refresh?.addEventListener("click",load);
+  window.openAdminProgrammeForTask=async(sourceKey,userId)=>{
+    window.showAdminSection?.("adminProgrammeReadiness");
+    await load();
+    const row=[...list.querySelectorAll("[data-user-id]")].find(node=>node.dataset.userId===userId);
+    if(!row)throw new Error("The programme could not be found.");
+    row.open=true;row.scrollIntoView({block:"start"});
+  };
   window.loadAdminProgrammeReadiness=load;
 })();
 

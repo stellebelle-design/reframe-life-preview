@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@400;500;600&family=Jost:wght@300;400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="client-hub.css?v=20261226-forgot-1">
+  <link rel="stylesheet" href="client-hub.css?v=20261226-business-1">
 <style>
 .sidebar-view-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;background:#f3eee9;border-radius:12px}
 .sidebar-view-switch button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.015em;line-height:1.2;color:#625b55;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
@@ -48,6 +48,7 @@
     <header class="hub-header">
       <a class="brand" href="../index.html" aria-label="Reframe Life home">reframe <em>life</em></a>
       <div class="header-right">
+        <a class="sign-out admin-settings-link" href="#hub-settings" data-place-link="settings" hidden>Settings</a>
         <button class="sign-out" id="signOutButton" type="button">Sign out</button>
         <a class="back-link" href="../index.html">Back to website</a>
       </div>
@@ -74,7 +75,7 @@
           <a href="#hub-applications" data-place-link="applications">Applications <span data-count="applications" hidden></span></a>
           <a href="#hub-clients" data-place-link="clients">Clients</a>
           <a href="#hub-recipes" data-place-link="recipes">Recipes</a>
-          <a href="#hub-settings" data-place-link="settings">Settings</a>
+          <a href="#hub-business" data-place-link="business">Business</a>
         </nav>
         <div class="sidebar-note"><span>✦</span><p>Small steps.<br><em>Lasting habits.</em></p></div>
       </aside>
@@ -250,6 +251,12 @@
         </form>
         <div class="admin-list-wrap" id="adminRecipeBank"><h3>Your recipes</h3><div id="adminRecipeList" class="admin-recipe-list"></div></div>
         </section>
+        <section class="admin-place" data-place="business" aria-labelledby="place-business" hidden>
+        <div class="admin-place-heading"><div><h2 id="place-business" tabindex="-1">business</h2><p>How Reframe Life is doing. Only you can see this.</p></div><button type="button" class="admin-row-button" id="refreshBusiness">Refresh</button></div>
+        <section class="business-part"><h3>money in</h3><div id="businessIncome" aria-live="polite"><p>Loading your income…</p></div></section>
+        <section class="business-part"><h3>your clients</h3><div id="businessClients" aria-live="polite"><p>Loading your client numbers…</p></div></section>
+        <section class="business-part"><h3>January offer</h3><div id="businessJanuary" aria-live="polite"><p>Loading January places…</p></div></section>
+        </section>
         <section class="admin-place" data-place="settings" aria-labelledby="place-settings" hidden>
         <div class="admin-place-heading"><div><h2 id="place-settings" tabindex="-1">settings</h2><p>Things you’ll only need now and then.</p></div></div>
         <details class="admin-coaching-calendar admin-calendar-collapsible" id="adminCoachingCalendar"><summary class="admin-calendar-summary"><span><span class="eyebrow">DATES THAT MATTER</span><strong>Coaching calendar</strong><small>Programme starts, four-week milestones and estimated coaching end dates.</small></span><span class="admin-calendar-chevron" aria-hidden="true">⌄</span></summary><div class="admin-calendar-content"><div class="admin-calendar-refresh-row"><button type="button" class="admin-row-button" id="refreshCoachingCalendar">Refresh calendar</button></div><div class="admin-calendar-toolbar"><div class="admin-calendar-month-controls"><button type="button" id="calendarPrevious">‹</button><strong id="calendarMonthLabel"></strong><button type="button" id="calendarNext">›</button><button type="button" id="calendarToday">Today</button></div><label>Show <select id="calendarEventFilter"><option value="all">All coaching dates</option><option value="start">Programme starts</option><option value="review">Four-week milestones</option><option value="end">Programme ends</option></select></label></div><p id="coachingCalendarMessage" class="admin-status">Loading coaching dates…</p><div class="admin-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="admin-calendar-grid" id="coachingCalendarGrid"></div><div class="admin-calendar-agenda"><div><h4 id="calendarAgendaTitle">Upcoming coaching dates</h4><p>Select a date to see its coaching milestones.</p></div><div id="coachingCalendarAgenda"></div></div><div class="admin-calendar-legend"><span>Programme start · Four-week milestone · Estimated programme end</span></div></div></details>
@@ -338,13 +345,15 @@
     <p class="dialog-footnote">Sample recipe preview. Final quantities and nutrition information should be verified before client use.</p>
   </dialog>
   <script src="demo-data.js"></script>
-  <script src="client-hub.js?v=20261226-places-1"></script>
+  <script src="client-hub.js?v=20261226-business-1"></script>
   <script src="client-communications.js?v=20261226-places-1"></script>
-  <script src="admin-tasks.js?v=20261226-forgot-1"></script>
+  <script src="admin-next-steps.js?v=20261226-business-1"></script>
+  <script src="admin-tasks.js?v=20261226-business-1"></script>
   <script src="admin-onboarding.js?v=20261226-forgot-1"></script>
   <script src="admin-overview.js?v=20261226-places-1"></script>
   <script src="admin-applications.js?v=20261226-places-1"></script>
-  <script src="admin-sidebar.js?v=20261226-places-1"></script>
+  <script src="admin-business.js?v=20261226-business-1"></script>
+  <script src="admin-sidebar.js?v=20261226-business-1"></script>
   <script src="admin-client-directory.js?v=20261226-places-1"></script><script src="admin-coaching-calendar.js?v=20261226-places-1"></script>
 </body>
 </html>

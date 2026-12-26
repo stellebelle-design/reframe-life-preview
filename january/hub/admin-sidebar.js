@@ -1,8 +1,8 @@
-/* The admin hub's five places: Today, Applications, Clients, Recipes and Settings. */
+/* The admin hub's places: Today, Applications, Clients, Recipes and Business, with Settings beside Sign out. */
 (function(){
  const nav=document.getElementById("adminPlacesNav"),panel=document.getElementById("adminPanel");
  if(!nav||!panel)return;
- const places=[...panel.querySelectorAll(".admin-place")],links=[...nav.querySelectorAll("[data-place-link]")];
+ const places=[...panel.querySelectorAll(".admin-place")],links=[...document.querySelectorAll("[data-place-link]")];
  const isAdmin=()=>document.body.classList.contains("hub-admin-mode");
  const fromAddress=()=>{const name=location.hash.replace("#hub-","");return places.some(x=>x.dataset.place===name)?name:"today";};
 
@@ -39,7 +39,7 @@
   badge.textContent=count;badge.hidden=!count;
  };
  window.startAdminPlaces=()=>{
-  nav.hidden=false;
+  nav.hidden=false;document.querySelector(".admin-settings-link").hidden=false;
   document.getElementById("adminTodayDate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   show(fromAddress());
  };
