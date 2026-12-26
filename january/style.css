@@ -252,6 +252,7 @@ img { max-width: 100%; display: block; }
 
 .about-image img {
   width: 100%;
+  height: auto;
   aspect-ratio: 3/4;
   object-fit: cover;
   object-position: top center;
@@ -276,7 +277,7 @@ img { max-width: 100%; display: block; }
 /* The rest of the text runs in two columns under the photo, so neither side is left empty. */
 .about-more { columns: 2; column-gap: clamp(40px, 6vw, 96px); margin-top: 72px; }
 .about-more p { margin-bottom: 20px; font-size: 1.02rem; break-inside: avoid; }
-.about-more img { width: 100%; margin-bottom: 20px; break-inside: avoid; }
+.about-more .about-image { break-inside: avoid; margin-bottom: 44px; }
 .about-closing { max-width: 720px; text-wrap: balance; margin: 44px auto 0; text-align: center; font-size: 1.02rem; }
 
 /* ============================================
@@ -470,6 +471,7 @@ img { max-width: 100%; display: block; }
   .about-grid { grid-template-columns: 1fr; }
   .about-image { max-width: 420px; margin: 0 auto; }
   .about-more { columns: 1; margin-top: 20px; }
+  .about-more .about-image { margin: 32px auto 50px; }
   .about-closing { margin-top: 20px; text-align: left; }
 
   .services-grid { grid-template-columns: 1fr; }
