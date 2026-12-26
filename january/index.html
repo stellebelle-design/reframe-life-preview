@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=31c06d13">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
 </section>
 
 <!-- JANUARY OFFER: switch it on, full or off in site-config.js -->
-<section class="offer" id="january-offer" data-offer="on" hidden>
+<section class="offer" id="january-offer" data-offer="on">
   <div class="offer-inner">
     <p class="eyebrow">January offer</p>
     <h2>For my first <em>five</em> clients</h2>
@@ -74,8 +74,11 @@
     <a href="get-started.html" class="btn btn-primary" data-bookings="open" hidden>Get started</a>
     <p class="opening-note" data-bookings="soon">Opens in January</p>
     <p class="offer-terms">Five discounted places in total across both plans. Available 1 to 31 January 2027, or until all five are taken. After that, the usual prices apply.</p>
-    <div class="offer-extra" data-programme-offer="on" hidden>
-      <p><strong>Just want a plan to follow?</strong> My Personalised Training Programme is £25 for the first ten people, usually £30.</p>
+    <div class="offer-extra" data-programme-offer="on">
+      <p>Just want a plan to follow? The first ten people can get one for less:</p>
+      <ul class="offer-prices offer-prices-single">
+        <li><span>Personalised Training Programme</span><strong>£25</strong><small>usually £30</small></li>
+      </ul>
       <a href="checkout.html?product=personalised_programme" class="btn btn-ghost" data-bookings="open" hidden>Buy this programme</a>
       <p class="offer-terms">Ten places, separate from the five coaching places. Available 1 to 31 January 2027, or until all ten are taken. After that, it’s £30.</p>
     </div>
@@ -104,23 +107,20 @@
 
       <p>I'm now a <strong>qualified Level 2 Gym Instructor and Level 3 Personal Trainer</strong>, and I'm passionate about helping others develop a positive relationship with fitness, build confidence and work towards goals that genuinely matter to them.</p>
 
-      <p>Alongside my fitness qualifications, I'm studying Psychology at the University of Bristol. This has further developed my interest in motivation, habits and behaviour, and how our thoughts and mindset can influence the changes we make. I believe understanding the person behind the goals is just as important as creating a training plan.</p>
-
-      <p>Before I write anything, I get to know you: what you like, what you don’t, and what your days really look like. Then I build your plan around that. It’s never a generic plan, it’s yours, made to help you become the best version of yourself.</p>
-
-      <p>Outside of fitness and studying, I also work as a chef at my mum's restaurant. I've always loved cooking, experimenting with food and finding ways to make meals enjoyable. It's a big part of my life and has shaped my belief that eating well should never mean missing out on the foods you love.</p>
-
-      <p><strong>This is at the heart of Reframe Life.</strong></p>
-
-      <p>I don't believe that eating well, exercising and prioritising your wellbeing should only happen when you're feeling motivated, have plenty of time or everything is going to plan. These things should be realistic and flexible enough to fit into your everyday life, even when things get busy or don't quite go as planned.</p>
-
-      <p>For me, it's all about balance. You don't need to be perfect, follow strict routines or completely change your lifestyle to make progress. It's about finding an approach that works for you, building consistency over time and creating habits that you can maintain.</p>
-
-      <p>I want to help people realise that progress is about so much more than appearance or numbers. It's also about feeling stronger, having more energy, becoming more confident and feeling happier in yourself.</p>
-
-      <p><strong>Because Reframe Life isn't about creating a perfect lifestyle. It's about helping you become the version of yourself you want to be, in a way that feels realistic, enjoyable and sustainable.</strong></p>
     </div>
   </div>
+  <div class="about-more">
+    <!-- A second photo can go between any two of these paragraphs, for example:
+         <img src="images/second-photo.jpg" alt="What the photo shows" loading="lazy"> -->
+    <p>Alongside my fitness qualifications, I'm studying Psychology at the University of Bristol. This has further developed my interest in motivation, habits and behaviour, and how our thoughts and mindset can influence the changes we make. I believe understanding the person behind the goals is just as important as creating a training plan.</p>
+    <p>Before I write anything, I get to know you: what you like, what you don’t, and what your days really look like. Then I build your plan around that. It’s never a generic plan, it’s yours, made to help you become the best version of yourself.</p>
+    <p>Outside of fitness and studying, I also work as a chef at my mum's restaurant. I've always loved cooking, experimenting with food and finding ways to make meals enjoyable. It's a big part of my life and has shaped my belief that eating well should never mean missing out on the foods you love.</p>
+    <p><strong>This is at the heart of Reframe Life.</strong></p>
+    <p>I don't believe that eating well, exercising and prioritising your wellbeing should only happen when you're feeling motivated, have plenty of time or everything is going to plan. These things should be realistic and flexible enough to fit into your everyday life, even when things get busy or don't quite go as planned.</p>
+    <p>For me, it's all about balance. You don't need to be perfect, follow strict routines or completely change your lifestyle to make progress. It's about finding an approach that works for you, building consistency over time and creating habits that you can maintain.</p>
+    <p>I want to help people realise that progress is about so much more than appearance or numbers. It's also about feeling stronger, having more energy, becoming more confident and feeling happier in yourself.</p>
+  </div>
+  <p class="about-closing"><strong>Because Reframe Life isn't about creating a perfect lifestyle. It's about helping you become the version of yourself you want to be, in a way that feels realistic, enjoyable and sustainable.</strong></p>
 </section>
 
 <!-- SERVICES -->
@@ -137,8 +137,8 @@
       <h3>Personalised Training Programme</h3>
       <p class="service-tag">A plan made around you</p>
       <p>A one-off training programme written for you, with exercise tips, swaps and space to record your progress. This is the plan only, without ongoing coaching.</p>
-      <p class="programme-price" data-programme-offer="off">£30 <span>one-off</span></p>
-      <div class="programme-offer" data-programme-offer="on" hidden>
+      <p class="programme-price" data-programme-offer="off" hidden>£30 <span>one-off</span></p>
+      <div class="programme-offer" data-programme-offer="on">
         <p class="programme-offer-label">January offer</p>
         <p class="programme-offer-price">£25 <span>one-off, usually <s>£30</s></span></p>
         <p>For the first ten people, 1 to 31 January</p>
@@ -152,8 +152,8 @@
       <h3>4-Week Coaching</h3>
       <p class="service-tag">A focused starting point</p>
       <p>Four weeks of personalised coaching to help you build momentum and find a routine that fits.</p>
-      <p class="programme-price" data-usual-price>£119 <span>one-off</span></p>
-      <div class="programme-offer" data-offer="on" hidden>
+      <p class="programme-price" data-usual-price hidden>£119 <span>one-off</span></p>
+      <div class="programme-offer" data-offer="on">
         <p class="programme-offer-label">January offer</p>
         <p class="programme-offer-price">£99 <span>one-off, usually <s>£119</s></span></p>
         <p>For my first five clients, 1 to 31 January</p>
@@ -167,8 +167,8 @@
       <h3>8-Week Coaching</h3>
       <p class="service-tag">Build consistency</p>
       <p>Eight weeks of personalised coaching, with more time to settle into your routine and see progress.</p>
-      <p class="programme-price" data-usual-price>£219 <span>one-off</span></p>
-      <div class="programme-offer" data-offer="on" hidden>
+      <p class="programme-price" data-usual-price hidden>£219 <span>one-off</span></p>
+      <div class="programme-offer" data-offer="on">
         <p class="programme-offer-label">January offer</p>
         <p class="programme-offer-price">£199 <span>one-off, usually <s>£219</s></span></p>
         <p>For my first five clients, 1 to 31 January</p>
@@ -187,7 +187,7 @@
       <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
 
-    <article class="service-card programme-card programme-card-featured" data-six-month="on" hidden>
+    <article class="service-card programme-card programme-card-featured" data-six-month="on">
       <span class="service-mark" aria-hidden="true">✦</span>
       <h3>6-Month Ongoing Coaching</h3>
       <p class="service-tag">Consistent support, month by month</p>
@@ -204,7 +204,7 @@
     </figure>
   </div>
 
-  <p class="checkout-test-notice" data-stripe-test-notice>Website preview: checkout is currently in Stripe Test mode. No real payments will be taken.</p>
+  <p class="checkout-test-notice" data-stripe-test-notice hidden>Website preview: checkout is currently in Stripe Test mode. No real payments will be taken.</p>
 
   <div class="addon">
     <div class="addon-text">
@@ -320,11 +320,11 @@
 <div id="emailSignUp"></div>
 
 <script>window.REFRAME_SUPABASE_CONFIG={url:"https://preview.invalid"};window.fetch=async()=>Response.json({available:true});</script>
-<script src="site-config.js"></script>
-<script src="stripe-config.js"></script>
-<script src="site.js"></script>
+<script src="site-config.js?v=458d30cd"></script>
+<script src="stripe-config.js?v=999509f7"></script>
+<script src="site.js?v=089d36c9"></script>
 
 
-<script src="preview.js"></script>
+<script src="preview.js?v=6b7de692"></script>
 </body>
 </html>

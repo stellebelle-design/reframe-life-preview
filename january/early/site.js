@@ -1,4 +1,6 @@
 // Shared by every public page: applies site-config.js and runs the phone menu.
+// When this file or style.css changes, change the ?v= number in the pages too, so a
+// browser never mixes a new page with an old saved copy.
 (function () {
   // Password reset emails open the home page, so pass them on to the right page.
   if (window.location.hash.includes("type=recovery") && !window.location.pathname.endsWith("/new-password.html")) {
@@ -57,11 +59,13 @@
   window.reframeProgrammeOffer = document.querySelector("[data-programme-offer], [data-product='personalised_programme']")
     ? programmeOfferAvailable()
     : Promise.resolve(false);
-  window.reframeProgrammeOffer.then((available) => {
+  function showProgrammeOffer(available) {
     document.querySelectorAll("[data-programme-offer]").forEach((element) => {
       element.hidden = element.dataset.programmeOffer !== (available ? "on" : "off");
     });
-  });
+  }
+  if (bookingsOpen) showProgrammeOffer(false); // £30 until Stripe says there are places left
+  window.reframeProgrammeOffer.then(showProgrammeOffer);
 
   document.querySelectorAll("[data-six-month]").forEach((element) => {
     element.hidden = element.dataset.sixMonth !== (sixMonth ? "on" : "off");

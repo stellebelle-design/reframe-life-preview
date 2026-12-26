@@ -273,6 +273,12 @@ img { max-width: 100%; display: block; }
 
 .about-content p:last-of-type { margin-bottom: 0; }
 
+/* The rest of the text runs in two columns under the photo, so neither side is left empty. */
+.about-more { columns: 2; column-gap: clamp(40px, 6vw, 96px); margin-top: 72px; }
+.about-more p { margin-bottom: 20px; font-size: 1.02rem; break-inside: avoid; }
+.about-more img { width: 100%; margin-bottom: 20px; break-inside: avoid; }
+.about-closing { max-width: 720px; text-wrap: balance; margin: 44px auto 0; text-align: center; font-size: 1.02rem; }
+
 /* ============================================
    SERVICES
    ============================================ */
@@ -463,6 +469,8 @@ img { max-width: 100%; display: block; }
 
   .about-grid { grid-template-columns: 1fr; }
   .about-image { max-width: 420px; margin: 0 auto; }
+  .about-more { columns: 1; margin-top: 20px; }
+  .about-closing { margin-top: 20px; text-align: left; }
 
   .services-grid { grid-template-columns: 1fr; }
   .included-grid { grid-template-columns: 1fr 1fr; }
@@ -554,7 +562,8 @@ button.btn:disabled { opacity: 0.6; cursor: wait; }
 .offer-prices strong { font-family: var(--serif); font-weight: 500; font-size: 2.6rem; line-height: 1.1; }
 .offer-prices small { color: var(--ink-soft); font-size: 0.85rem; }
 .offer-extra { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--stone); }
-.offer-extra .btn { margin-top: 18px; }
+.offer-extra .offer-prices { margin: 24px 0 28px; }
+.offer-prices-single { grid-template-columns: 1fr; }
 .opening-note { font-weight: 600; color: var(--ink); }
 .offer-terms { margin-top: 26px; font-size: 0.85rem; }
 .programme-card > .programme-offer { align-self: stretch; margin: auto 0 20px; padding: 20px 22px; background: var(--sand); }
