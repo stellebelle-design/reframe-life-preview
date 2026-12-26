@@ -1,0 +1,12 @@
+// Reframe Life: website switches.
+// Change a value here, save, and every page follows it.
+window.REFRAME_SITE = {
+  // "on"   = show the January offer
+  // "full" = all five places are taken: show the thank-you message instead
+  // "off"  = hide the offer completely
+  // The offer also hides itself once 31 January 2027 has passed.
+  januaryOffer: "on",
+
+  // true = show the six-month plan (£99 a month for six months), false = hide it everywhere.
+  showSixMonthPlan: true
+};

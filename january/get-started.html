@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get started — Reframe Life</title>
+<meta name="description" content="Tell Estelle a bit about you and your goals. It takes about two minutes and there’s nothing to pay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" id="nav">
+  <a href="index.html" class="nav-logo">reframe <em>life</em></a>
+  <a class="nav-back" href="index.html">Back to website</a>
+</header>
+
+<main class="page">
+  <div id="formPanel">
+    <p class="eyebrow">Get started</p>
+    <h1>Tell me about <em>you</em></h1>
+    <p>This takes about two minutes. There’s nothing to pay, and I’ll reply by email.</p>
+
+    <form class="enquiry-form" id="siteForm" data-table="enquiries">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="email">Your email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </div>
+      <div class="field">
+        <label for="plan">Which plan are you interested in?</label>
+        <select id="plan" name="plan" required>
+          <option value="">Choose one</option>
+          <option value="coaching_4_week">4 weeks</option>
+          <option value="coaching_8_week">8 weeks</option>
+          <option value="coaching_12_week">12 weeks</option>
+          <option value="coaching_6_month">6 months</option>
+          <option value="not_sure">Not sure yet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="goal">What would you like to work towards?</label>
+        <textarea id="goal" name="goal" maxlength="2000" required></textarea>
+      </div>
+      <div class="field">
+        <label for="normal_week">What does a normal week look like for you?</label>
+        <textarea id="normal_week" name="normal_week" maxlength="2000" required></textarea>
+      </div>
+      <div class="field">
+        <label for="exercise">What kind of exercise do you enjoy, and what do you not enjoy?</label>
+        <textarea id="exercise" name="exercise" maxlength="2000" required></textarea>
+      </div>
+      <div class="field">
+        <label for="question">Is there anything you’d like to ask me? <small>(optional)</small></label>
+        <textarea id="question" name="question" maxlength="2000"></textarea>
+      </div>
+      <div class="trap" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <label class="tick"><input id="is_adult" name="is_adult" type="checkbox" required><span>I’m 18 or over</span></label>
+      <button class="btn btn-primary" id="sendButton" type="submit">Send</button>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <p>See how I look after your answers in my <a href="privacy.html">Privacy Policy</a>.</p>
+    </form>
+  </div>
+
+  <div id="thankYou" tabindex="-1" hidden>
+    <p class="eyebrow">Sent</p>
+    <h1>Thank <em>you</em>!</h1>
+    <p>I’ll read this myself and get back to you within two working days.</p>
+    <p style="margin-top:32px;"><a class="btn btn-primary" href="index.html">Back to website</a></p>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>reframe <em>life</em></p>
+  <p class="footer-note">&copy; 2026 Estelle Schwarz. All rights reserved.</p>
+  <p class="footer-links"><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="end-my-plan.html">End my plan</a></p>
+</footer>
+
+<script src="site-config.js"></script>
+<script src="site.js"></script>
+<script src="site-form.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>

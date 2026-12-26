@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>End my plan — Reframe Life</title>
+<meta name="description" content="End your Reframe Life coaching plan online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav" id="nav">
+  <a href="index.html" class="nav-logo">reframe <em>life</em></a>
+  <a class="nav-back" href="index.html">Back to website</a>
+</header>
+
+<main class="page">
+  <div id="formPanel">
+    <p class="eyebrow">Your plan</p>
+    <h1>End my <em>plan</em></h1>
+    <p>Use this to end your coaching plan, or to cancel within 14 days of ordering. I’ll confirm your end date, and anything to be refunded, by email within 24 hours. Your options are explained in the <a href="terms.html">Terms &amp; Conditions</a>.</p>
+
+    <form class="enquiry-form" id="siteForm" data-table="plan_end_requests">
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="email">The email address you ordered with</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </div>
+      <div class="field">
+        <label for="message">Is there anything you’d like me to know? <small>(optional, and there’s no need to share health details)</small></label>
+        <textarea id="message" name="message" maxlength="2000"></textarea>
+      </div>
+      <div class="trap" aria-hidden="true">
+        <label for="website">Leave this empty</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn btn-primary" id="sendButton" type="submit">End my plan</button>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <p>See how I look after your answers in my <a href="privacy.html">Privacy Policy</a>.</p>
+    </form>
+  </div>
+
+  <div id="thankYou" tabindex="-1" hidden>
+    <p class="eyebrow">Sent</p>
+    <h1>Thank <em>you</em>!</h1>
+    <p>I’ve got your request to end your plan. I’ll confirm your end date by email within 24 hours.</p>
+    <p style="margin-top:32px;"><a class="btn btn-primary" href="index.html">Back to website</a></p>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>reframe <em>life</em></p>
+  <p class="footer-note">&copy; 2026 Estelle Schwarz. All rights reserved.</p>
+  <p class="footer-links"><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="end-my-plan.html">End my plan</a></p>
+</footer>
+
+<script src="site-config.js"></script>
+<script src="site.js"></script>
+<script src="site-form.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>
