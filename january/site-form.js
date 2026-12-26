@@ -2,6 +2,8 @@
 // Supabase table named in the form's data-table, one column per field name
 // (supabase/migrations/20261222_website_forms.sql).
 (function () {
+  if (window.REFRAME_SITE?.bookingsOpen !== true) return;
+
   const form = document.querySelector("#siteForm");
   const sendButton = document.querySelector("#sendButton");
   const errorMessage = document.querySelector("#formError");

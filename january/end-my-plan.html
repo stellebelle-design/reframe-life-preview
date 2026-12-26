@@ -17,7 +17,15 @@
   <a class="nav-back" href="index.html">Back to website</a>
 </header>
 
-<main class="page">
+<main class="page" data-bookings="soon">
+  <p class="eyebrow">Opening soon</p>
+  <h1>I open in <em>January</em></h1>
+  <p>This page is for clients who want to end their plan. It will be ready when I open.</p>
+  <p>If you have a question before then, email me at <a href="mailto:estelleschwarz74@gmail.com">estelleschwarz74@gmail.com</a>.</p>
+  <p style="margin-top:32px;"><a class="btn btn-primary" href="index.html">Back to website</a></p>
+</main>
+
+<main class="page" data-bookings="open" hidden>
   <div id="formPanel">
     <p class="eyebrow">Your plan</p>
     <h1>End my <em>plan</em></h1>
@@ -57,7 +65,7 @@
 <footer class="footer">
   <p>reframe <em>life</em></p>
   <p class="footer-note">&copy; 2026 Estelle Schwarz. All rights reserved.</p>
-  <p class="footer-links"><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="end-my-plan.html">End my plan</a></p>
+  <p class="footer-links"><span data-bookings="open" hidden><a href="terms.html">Terms &amp; Conditions</a> · </span><a href="privacy.html">Privacy Policy</a><span data-bookings="open" hidden> · <a href="end-my-plan.html">End my plan</a></span></p>
 </footer>
 
 <script src="site-config.js"></script>

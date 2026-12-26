@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reframe Life January website preview</title>
+<meta name="description" content="Online personal training with Estelle Schwarz, a Level 2 Gym Instructor and Level 3 Personal Trainer. Realistic fitness plans, created around you, for your goals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a href="#home" class="nav-logo">reframe <em>life</em></a>
+  <nav class="nav-links" id="navLinks">
+    <a href="#about">About</a>
+    <a href="#services">Programmes</a>
+    <a href="#experience">How It Works</a>
+    <a href="get-started.html" class="nav-buy-link" data-bookings="open" hidden>Get started</a>
+    <a href="#contact">Contact</a>
+    <a href="../../client-hub.html">Client Login</a>
+  </nav>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- HOME / HERO -->
+<section class="hero" id="home">
+  <div class="arc arc-top" aria-hidden="true">
+    <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 230C40 120 130 30 240 30H360" stroke="currentColor" stroke-width="1"/>
+      <path d="M55 235C55 135 138 50 240 50H345" stroke="currentColor" stroke-width="1"/>
+      <path d="M355 22 L360 8 L365 22 L379 27 L365 32 L360 46 L355 32 L341 27 Z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <div class="hero-inner">
+    <p class="eyebrow">Online personal training</p>
+    <h1>A plan that’s all about <em>you</em>.</h1>
+    <p class="hero-sub">I’m Estelle, a Level 2 Gym Instructor and Level 3 Personal Trainer. I create realistic fitness plans around you, for your goals, <span data-bookings="open" hidden>and I’m now open for January.</span><span data-bookings="soon">and I’m opening in January.</span> What better time to start than the new year?</p>
+    <div class="hero-actions">
+      <a href="get-started.html" class="btn btn-primary" data-bookings="open" hidden>Get started</a>
+      <a href="#services" class="btn btn-ghost" data-bookings="open" hidden>See plans and prices</a>
+      <a href="#services" class="btn btn-primary" data-bookings="soon">See plans and prices</a>
+    </div>
+  </div>
+
+  <div class="arc arc-bottom" aria-hidden="true">
+    <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M360 170C360 280 270 370 160 370H40" stroke="currentColor" stroke-width="1"/>
+      <path d="M345 165C345 265 262 350 160 350H55" stroke="currentColor" stroke-width="1"/>
+      <path d="M30 378 L35 364 L40 378 L54 383 L40 388 L35 402 L30 388 L16 383 Z" fill="currentColor"/>
+    </svg>
+  </div>
+</section>
+
+<!-- JANUARY OFFER: switch it on, full or off in site-config.js -->
+<section class="offer" id="january-offer" data-offer="on" hidden>
+  <div class="offer-inner">
+    <p class="eyebrow">January offer</p>
+    <h2>For my first <em>five</em> clients</h2>
+    <p>To celebrate opening, my first five clients can start for less:</p>
+    <ul class="offer-prices">
+      <li><span>4-week coaching</span><strong>£99</strong><small>usually £119</small></li>
+      <li><span>8-week coaching</span><strong>£199</strong><small>usually £219</small></li>
+    </ul>
+    <a href="get-started.html" class="btn btn-primary" data-bookings="open" hidden>Get started</a>
+    <p class="opening-note" data-bookings="soon">Opens in January</p>
+    <p class="offer-terms">Five discounted places in total across both plans. Available 1 to 31 January 2027, or until all five are taken. After that, the usual prices apply.</p>
+  </div>
+</section>
+<section class="offer" data-offer="full" hidden>
+  <div class="offer-inner">
+    <p>My five January places are now taken, thank you! You can still start any plan at its usual price.</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-image">
+      <img src="images/estelle_about.jpg" alt="Estelle smiling on a balcony, with trees and hills behind" loading="lazy">
+      <div class="about-image-frame" aria-hidden="true"></div>
+    </div>
+    <div class="about-content">
+      <p class="eyebrow">About</p>
+      <h2>A little <em>about me</em></h2>
+
+      <p><strong>Hi, I'm Estelle, and I created Reframe Life because I believe becoming the version of yourself you want to be shouldn't mean having to change everything about your life.</strong></p>
+
+      <p>I've been involved in sport for as long as I can remember, and my interest in fitness really grew when I first stepped into a gym at 15. Over time, fitness became a much bigger part of my life, particularly when I went through my own journey of losing 15kg between the ages of 18 and 19. That experience taught me a lot about the process of making changes, building habits and discovering what works for you. It also helped shape the way I view health and wellbeing today.</p>
+
+      <p>I'm now a <strong>qualified Level 2 Gym Instructor and Level 3 Personal Trainer</strong>, and I'm passionate about helping others develop a positive relationship with fitness, build confidence and work towards goals that genuinely matter to them.</p>
+
+      <p>Alongside my fitness qualifications, I'm studying Psychology at the University of Bristol. This has further developed my interest in motivation, habits and behaviour, and how our thoughts and mindset can influence the changes we make. I believe understanding the person behind the goals is just as important as creating a training plan.</p>
+
+      <p>Before I write anything, I get to know you: what you like, what you don’t, and what your days really look like. Then I build your plan around that. It’s never a generic plan, it’s yours, made to help you become the best version of yourself.</p>
+
+      <p>Outside of fitness and studying, I also work as a chef at my mum's restaurant. I've always loved cooking, experimenting with food and finding ways to make meals enjoyable. It's a big part of my life and has shaped my belief that eating well should never mean missing out on the foods you love.</p>
+
+      <p><strong>This is at the heart of Reframe Life.</strong></p>
+
+      <p>I don't believe that eating well, exercising and prioritising your wellbeing should only happen when you're feeling motivated, have plenty of time or everything is going to plan. These things should be realistic and flexible enough to fit into your everyday life, even when things get busy or don't quite go as planned.</p>
+
+      <p>For me, it's all about balance. You don't need to be perfect, follow strict routines or completely change your lifestyle to make progress. It's about finding an approach that works for you, building consistency over time and creating habits that you can maintain.</p>
+
+      <p>I want to help people realise that progress is about so much more than appearance or numbers. It's also about feeling stronger, having more energy, becoming more confident and feeling happier in yourself.</p>
+
+      <p><strong>Because Reframe Life isn't about creating a perfect lifestyle. It's about helping you become the version of yourself you want to be, in a way that feels realistic, enjoyable and sustainable.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-head">
+    <p class="eyebrow">Find your programme</p>
+    <h2>Coaching, <em>built around you</em></h2>
+    <p class="services-sub">Choose the level of support that feels right for you. Not sure which one? Tell me a bit about yourself and I’ll help you decide. All plans are for people aged 18 or over.</p>
+  </div>
+
+  <div class="services-grid programme-grid">
+    <article class="service-card programme-card">
+      <span class="service-mark" aria-hidden="true">✦</span>
+      <h3>Personalised Training Programme</h3>
+      <p class="service-tag">A plan made around you</p>
+      <p>A one-off training programme written for you, with exercise tips, swaps and space to record your progress. This is the plan only, without ongoing coaching.</p>
+      <p class="programme-price">£30 <span>one-off</span></p>
+      <a class="btn btn-primary" href="checkout.html?product=personalised_programme" data-bookings="open" hidden>Buy this programme</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
+    </article>
+
+    <article class="service-card programme-card">
+      <span class="service-mark" aria-hidden="true">✦</span>
+      <h3>4-Week Coaching</h3>
+      <p class="service-tag">A focused starting point</p>
+      <p>Four weeks of personalised coaching to help you build momentum and find a routine that fits.</p>
+      <p class="programme-price" data-usual-price>£119 <span>one-off</span></p>
+      <div class="programme-offer" data-offer="on" hidden>
+        <p class="programme-offer-label">January offer</p>
+        <p class="programme-offer-price">£99 <span>one-off, usually <s>£119</s></span></p>
+        <p>For my first five clients, 1 to 31 January</p>
+      </div>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_4_week" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
+    </article>
+
+    <article class="service-card programme-card">
+      <span class="service-mark" aria-hidden="true">✦</span>
+      <h3>8-Week Coaching</h3>
+      <p class="service-tag">Build consistency</p>
+      <p>Eight weeks of personalised coaching, with more time to settle into your routine and see progress.</p>
+      <p class="programme-price" data-usual-price>£219 <span>one-off</span></p>
+      <div class="programme-offer" data-offer="on" hidden>
+        <p class="programme-offer-label">January offer</p>
+        <p class="programme-offer-price">£199 <span>one-off, usually <s>£219</s></span></p>
+        <p>For my first five clients, 1 to 31 January</p>
+      </div>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_8_week" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
+    </article>
+
+    <article class="service-card programme-card">
+      <span class="service-mark" aria-hidden="true">✦</span>
+      <h3>12-Week Coaching</h3>
+      <p class="service-tag">A longer-term approach</p>
+      <p>Twelve weeks of personalised coaching to help you build habits that last.</p>
+      <p class="programme-price">£309 <span>one-off</span></p>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_12_week" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
+    </article>
+
+    <article class="service-card programme-card programme-card-featured" data-six-month="on" hidden>
+      <span class="service-mark" aria-hidden="true">✦</span>
+      <h3>6-Month Ongoing Coaching</h3>
+      <p class="service-tag">Consistent support, month by month</p>
+      <p>Six months of personalised coaching, with time to build habits that last. After that, carry on monthly if you’d like to.</p>
+      <p class="programme-price">£99 <span>a month for six months (£594 in total)</span></p>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_6_month" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
+    </article>
+
+    <figure class="programme-quote">
+      <blockquote><p>“Estelle has made sure that the program is suited to my needs and I feel supported with my goals.”</p></blockquote>
+      <figcaption>A. <small>A. is a friend of mine, and I wrote the programme for free.</small></figcaption>
+      <a href="#reviews">Read the full review</a>
+    </figure>
+  </div>
+
+  <p class="checkout-test-notice" data-stripe-test-notice>Website preview: checkout is currently in Stripe Test mode. No real payments will be taken.</p>
+
+  <div class="addon">
+    <div class="addon-text">
+      <span class="service-mark" aria-hidden="true">✦</span>
+      <h3>Nutrition add-on: coming soon</h3>
+      <p>Coaching includes example recipes and general food guidance. I don’t offer personalised nutrition or meal plans at the moment. If you have a medical condition or specific dietary needs, please speak to your GP or a registered dietitian.</p>
+    </div>
+  </div>
+
+  <div class="included">
+    <p class="eyebrow">Included with every coaching plan</p>
+    <div class="included-grid">
+      <div class="included-item">
+        <span class="service-mark" aria-hidden="true">✦</span>
+        <h4>Weekly check-ins</h4>
+        <p>We look at how your week went and adjust your plan as you go.</p>
+      </div>
+      <div class="included-item">
+        <span class="service-mark" aria-hidden="true">✦</span>
+        <h4>Video calls</h4>
+        <p>Time to talk things through, wherever you are.</p>
+      </div>
+      <div class="included-item">
+        <span class="service-mark" aria-hidden="true">✦</span>
+        <h4>Form checks</h4>
+        <p>Feedback on your technique, so you feel confident in what you’re doing.</p>
+      </div>
+      <div class="included-item">
+        <span class="service-mark" aria-hidden="true">✦</span>
+        <h4>Example recipes</h4>
+        <p>Simple, tasty ideas that make eating well feel achievable.</p>
+      </div>
+      <div class="included-item">
+        <span class="service-mark" aria-hidden="true">✦</span>
+        <h4>Message support</h4>
+        <p>Ask me anything as you go. I reply Monday to Friday, usually the same day and always within two working days.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE REFRAME EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="experience-head">
+    <p class="eyebrow">The Reframe Experience</p>
+    <h2>Thoughtful coaching, <em>from the very start</em></h2>
+    <p class="experience-sub">Getting started should feel simple and personal. Here’s what happens.</p>
+  </div>
+  <div class="experience-steps">
+    <article class="experience-step"><span class="experience-number">01</span><div><h3>Tell me about you</h3><p>Fill in a short form about your goals, your routine, and what you do and don’t enjoy. There’s nothing to pay at this point.</p></div></article>
+    <article class="experience-step"><span class="experience-number">02</span><div><h3>I’ll get back to you</h3><p>I read every form myself. If I have space and we’re a good fit, I’ll send you a payment link and a time to talk.</p></div></article>
+    <article class="experience-step"><span class="experience-number">03</span><div><h3>Let’s talk</h3><p>We have a video call about your days, your challenges and what’s realistic for you.</p></div></article>
+    <article class="experience-step"><span class="experience-number">04</span><div><h3>Your plan</h3><p>I write your plan around everything you’ve told me and send it within five working days.</p></div></article>
+    <article class="experience-step"><span class="experience-number">05</span><div><h3>Support as you go</h3><p>You get your client space, weekly check-ins, form checks and message support.</p></div></article>
+  </div>
+  <p class="experience-note" data-bookings="open" hidden>Just want the one-off £30 programme? You can <a href="checkout.html?product=personalised_programme">buy that straight away</a>, and I’ll ask you about yourself before I write it.</p>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <p class="eyebrow">Get in Touch</p>
+    <h2>Ready when <em>you</em> are</h2>
+    <p class="contact-sub" data-bookings="soon">I’m opening in January. If you have a question before then, send me a message, or follow along on Instagram and TikTok.</p>
+    <p class="contact-sub" data-bookings="open" hidden>I’m now open for January. Tell me a bit about yourself and we’ll work out what fits, or send me a message if you have a question first.</p>
+
+    <a class="contact-email" href="mailto:estelleschwarz74@gmail.com">estelleschwarz74@gmail.com</a>
+
+    <a class="btn btn-primary" style="margin-top: 28px;" href="get-started.html" data-bookings="open" hidden>Get started</a>
+
+    <div class="socials">
+      <a href="https://instagram.com/reframelife.coaching" target="_blank" rel="noopener" class="social-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.3"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg>
+        <span>@reframelife.coaching</span>
+      </a>
+      <a href="https://tiktok.com/@reframelifecoaching" target="_blank" rel="noopener" class="social-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M16 3c.5 2.6 2 4.3 4.6 4.6v3.1c-1.7.1-3.2-.4-4.6-1.4v6.3a5.9 5.9 0 1 1-5.9-5.9c.3 0 .6 0 .9.1v3.2a2.7 2.7 0 1 0 1.9 2.6V3H16z" stroke="currentColor" stroke-width="1" fill="none" stroke-linejoin="round"/></svg>
+        <span>@reframelifecoaching</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="arc arc-footer" aria-hidden="true">
+    <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 30C40 90 130 150 240 150H360" stroke="currentColor" stroke-width="1"/>
+    </svg>
+  </div>
+</section>
+
+<!-- TESTIMONIALS & REVIEWS -->
+<section class="testimonials-container" id="reviews" style="padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; text-align: center;">
+  <p class="eyebrow">Community</p>
+  <h2>Client Stories &amp; <em>Reviews</em></h2>
+  <p style="margin-bottom: 2rem;">Have we worked together? I’d love to hear how you found it.</p>
+
+  <figure class="review">
+    <blockquote>
+      <p>I have had such a positive experience working with Estelle! My main aim was to focus on building my confidence within the gym and then building up my fitness and strength from this. Estelle has made sure that the program is suited to my needs and I feel supported with my goals. Estelle walked me through using the equipment and the correct form so I know I’m doing everything correctly and the overall program is comprehensive of the areas I want to train. I'm genuinely so happy with my experience. Estelle has played a huge part in motivating me, building my confidence and helping me feel comfortable in the gym.</p>
+      <p>Thank you!</p>
+    </blockquote>
+    <figcaption>A. <small>A. is a friend of mine, and I wrote the programme for free.</small></figcaption>
+  </figure>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>reframe <em>life</em></p>
+  <p class="footer-note">&copy; 2026 Estelle Schwarz. All rights reserved.</p>
+  <p class="footer-links"><span data-bookings="open" hidden><a href="terms.html">Terms &amp; Conditions</a> · </span><a href="privacy.html">Privacy Policy</a><span data-bookings="open" hidden> · <a href="end-my-plan.html">End my plan</a></span></p>
+</footer>
+
+<!-- The email sign-up form loads here when emailSignUp is on in site-config.js -->
+<div id="emailSignUp"></div>
+
+<script src="site-config.js"></script>
+<script src="stripe-config.js"></script>
+<script src="site.js"></script>
+
+
+<script src="preview.js"></script>
+</body>
+</html>

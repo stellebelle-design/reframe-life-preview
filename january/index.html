@@ -22,7 +22,7 @@
     <a href="#about">About</a>
     <a href="#services">Programmes</a>
     <a href="#experience">How It Works</a>
-    <a href="get-started.html" class="nav-buy-link">Get started</a>
+    <a href="get-started.html" class="nav-buy-link" data-bookings="open" hidden>Get started</a>
     <a href="#contact">Contact</a>
     <a href="../client-hub.html">Client Login</a>
   </nav>
@@ -44,10 +44,11 @@
   <div class="hero-inner">
     <p class="eyebrow">Online personal training</p>
     <h1>A plan that’s all about <em>you</em>.</h1>
-    <p class="hero-sub">I’m Estelle, a Level 2 Gym Instructor and Level 3 Personal Trainer. I create realistic fitness plans around you, for your goals, and I’m now open for January. What better time to start than the new year?</p>
+    <p class="hero-sub">I’m Estelle, a Level 2 Gym Instructor and Level 3 Personal Trainer. I create realistic fitness plans around you, for your goals, <span data-bookings="open" hidden>and I’m now open for January.</span><span data-bookings="soon">and I’m opening in January.</span> What better time to start than the new year?</p>
     <div class="hero-actions">
-      <a href="get-started.html" class="btn btn-primary">Get started</a>
-      <a href="#services" class="btn btn-ghost">See plans and prices</a>
+      <a href="get-started.html" class="btn btn-primary" data-bookings="open" hidden>Get started</a>
+      <a href="#services" class="btn btn-ghost" data-bookings="open" hidden>See plans and prices</a>
+      <a href="#services" class="btn btn-primary" data-bookings="soon">See plans and prices</a>
     </div>
   </div>
 
@@ -70,7 +71,8 @@
       <li><span>4-week coaching</span><strong>£99</strong><small>usually £119</small></li>
       <li><span>8-week coaching</span><strong>£199</strong><small>usually £219</small></li>
     </ul>
-    <a href="get-started.html" class="btn btn-primary">Get started</a>
+    <a href="get-started.html" class="btn btn-primary" data-bookings="open" hidden>Get started</a>
+    <p class="opening-note" data-bookings="soon">Opens in January</p>
     <p class="offer-terms">Five discounted places in total across both plans. Available 1 to 31 January 2027, or until all five are taken. After that, the usual prices apply.</p>
   </div>
 </section>
@@ -131,7 +133,8 @@
       <p class="service-tag">A plan made around you</p>
       <p>A one-off training programme written for you, with exercise tips, swaps and space to record your progress. This is the plan only, without ongoing coaching.</p>
       <p class="programme-price">£30 <span>one-off</span></p>
-      <a class="btn btn-primary" href="checkout.html?product=personalised_programme">Buy this programme</a>
+      <a class="btn btn-primary" href="checkout.html?product=personalised_programme" data-bookings="open" hidden>Buy this programme</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
 
     <article class="service-card programme-card">
@@ -145,7 +148,8 @@
         <p class="programme-offer-price">£99 <span>one-off, usually <s>£119</s></span></p>
         <p>For my first five clients, 1 to 31 January</p>
       </div>
-      <a class="btn btn-primary" href="get-started.html?plan=coaching_4_week">Get started</a>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_4_week" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
 
     <article class="service-card programme-card">
@@ -159,7 +163,8 @@
         <p class="programme-offer-price">£199 <span>one-off, usually <s>£219</s></span></p>
         <p>For my first five clients, 1 to 31 January</p>
       </div>
-      <a class="btn btn-primary" href="get-started.html?plan=coaching_8_week">Get started</a>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_8_week" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
 
     <article class="service-card programme-card">
@@ -168,7 +173,8 @@
       <p class="service-tag">A longer-term approach</p>
       <p>Twelve weeks of personalised coaching to help you build habits that last.</p>
       <p class="programme-price">£309 <span>one-off</span></p>
-      <a class="btn btn-primary" href="get-started.html?plan=coaching_12_week">Get started</a>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_12_week" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
 
     <article class="service-card programme-card programme-card-featured" data-six-month="on" hidden>
@@ -177,7 +183,8 @@
       <p class="service-tag">Consistent support, month by month</p>
       <p>Six months of personalised coaching, with time to build habits that last. After that, carry on monthly if you’d like to.</p>
       <p class="programme-price">£99 <span>a month for six months (£594 in total)</span></p>
-      <a class="btn btn-primary" href="get-started.html?plan=coaching_6_month">Get started</a>
+      <a class="btn btn-primary" href="get-started.html?plan=coaching_6_month" data-bookings="open" hidden>Get started</a>
+      <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
 
     <figure class="programme-quote">
@@ -243,7 +250,7 @@
     <article class="experience-step"><span class="experience-number">04</span><div><h3>Your plan</h3><p>I write your plan around everything you’ve told me and send it within five working days.</p></div></article>
     <article class="experience-step"><span class="experience-number">05</span><div><h3>Support as you go</h3><p>You get your client space, weekly check-ins, form checks and message support.</p></div></article>
   </div>
-  <p class="experience-note">Just want the one-off £30 programme? You can <a href="checkout.html?product=personalised_programme">buy that straight away</a>, and I’ll ask you about yourself before I write it.</p>
+  <p class="experience-note" data-bookings="open" hidden>Just want the one-off £30 programme? You can <a href="checkout.html?product=personalised_programme">buy that straight away</a>, and I’ll ask you about yourself before I write it.</p>
 </section>
 
 <!-- CONTACT -->
@@ -251,11 +258,12 @@
   <div class="contact-inner">
     <p class="eyebrow">Get in Touch</p>
     <h2>Ready when <em>you</em> are</h2>
-    <p class="contact-sub">I’m now open for January. Tell me a bit about yourself and we’ll work out what fits, or send me a message if you have a question first.</p>
+    <p class="contact-sub" data-bookings="soon">I’m opening in January. If you have a question before then, send me a message, or follow along on Instagram and TikTok.</p>
+    <p class="contact-sub" data-bookings="open" hidden>I’m now open for January. Tell me a bit about yourself and we’ll work out what fits, or send me a message if you have a question first.</p>
 
     <a class="contact-email" href="mailto:estelleschwarz74@gmail.com">estelleschwarz74@gmail.com</a>
 
-    <a class="btn btn-primary" style="margin-top: 28px;" href="get-started.html">Get started</a>
+    <a class="btn btn-primary" style="margin-top: 28px;" href="get-started.html" data-bookings="open" hidden>Get started</a>
 
     <div class="socials">
       <a href="https://instagram.com/reframelife.coaching" target="_blank" rel="noopener" class="social-link">
@@ -295,12 +303,16 @@
 <footer class="footer">
   <p>reframe <em>life</em></p>
   <p class="footer-note">&copy; 2026 Estelle Schwarz. All rights reserved.</p>
-  <p class="footer-links"><a href="terms.html">Terms &amp; Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="end-my-plan.html">End my plan</a></p>
+  <p class="footer-links"><span data-bookings="open" hidden><a href="terms.html">Terms &amp; Conditions</a> · </span><a href="privacy.html">Privacy Policy</a><span data-bookings="open" hidden> · <a href="end-my-plan.html">End my plan</a></span></p>
 </footer>
+
+<!-- The email sign-up form loads here when emailSignUp is on in site-config.js -->
+<div id="emailSignUp"></div>
 
 <script src="site-config.js"></script>
 <script src="stripe-config.js"></script>
 <script src="site.js"></script>
+
 
 <script src="preview.js"></script>
 </body>
