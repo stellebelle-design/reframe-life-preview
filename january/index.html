@@ -74,6 +74,11 @@
     <a href="get-started.html" class="btn btn-primary" data-bookings="open" hidden>Get started</a>
     <p class="opening-note" data-bookings="soon">Opens in January</p>
     <p class="offer-terms">Five discounted places in total across both plans. Available 1 to 31 January 2027, or until all five are taken. After that, the usual prices apply.</p>
+    <div class="offer-extra" data-programme-offer="on" hidden>
+      <p><strong>Just want a plan to follow?</strong> My Personalised Training Programme is £25 for the first ten people, usually £30.</p>
+      <a href="checkout.html?product=personalised_programme" class="btn btn-ghost" data-bookings="open" hidden>Buy this programme</a>
+      <p class="offer-terms">Ten places, separate from the five coaching places. Available 1 to 31 January 2027, or until all ten are taken. After that, it’s £30.</p>
+    </div>
   </div>
 </section>
 <section class="offer" data-offer="full" hidden>
@@ -132,7 +137,12 @@
       <h3>Personalised Training Programme</h3>
       <p class="service-tag">A plan made around you</p>
       <p>A one-off training programme written for you, with exercise tips, swaps and space to record your progress. This is the plan only, without ongoing coaching.</p>
-      <p class="programme-price">£30 <span>one-off</span></p>
+      <p class="programme-price" data-programme-offer="off">£30 <span>one-off</span></p>
+      <div class="programme-offer" data-programme-offer="on" hidden>
+        <p class="programme-offer-label">January offer</p>
+        <p class="programme-offer-price">£25 <span>one-off, usually <s>£30</s></span></p>
+        <p>For the first ten people, 1 to 31 January</p>
+      </div>
       <a class="btn btn-primary" href="checkout.html?product=personalised_programme" data-bookings="open" hidden>Buy this programme</a>
       <p class="opening-note" data-bookings="soon">Opens in January</p>
     </article>
@@ -250,7 +260,7 @@
     <article class="experience-step"><span class="experience-number">04</span><div><h3>Your plan</h3><p>I write your plan around everything you’ve told me and send it within five working days.</p></div></article>
     <article class="experience-step"><span class="experience-number">05</span><div><h3>Support as you go</h3><p>You get your client space, weekly check-ins, form checks and message support.</p></div></article>
   </div>
-  <p class="experience-note" data-bookings="open" hidden>Just want the one-off £30 programme? You can <a href="checkout.html?product=personalised_programme">buy that straight away</a>, and I’ll ask you about yourself before I write it.</p>
+  <p class="experience-note" data-bookings="open" hidden>Just want the one-off programme? You can <a href="checkout.html?product=personalised_programme">buy that straight away</a>, and I’ll ask you about yourself before I write it.</p>
 </section>
 
 <!-- CONTACT -->
@@ -309,6 +319,7 @@
 <!-- The email sign-up form loads here when emailSignUp is on in site-config.js -->
 <div id="emailSignUp"></div>
 
+<script>window.REFRAME_SUPABASE_CONFIG={url:"https://preview.invalid"};window.fetch=async()=>Response.json({available:true});</script>
 <script src="site-config.js"></script>
 <script src="stripe-config.js"></script>
 <script src="site.js"></script>

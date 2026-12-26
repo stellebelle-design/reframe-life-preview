@@ -15,6 +15,9 @@ window.REFRAME_SITE = {
   // The offer also hides itself once 31 January 2027 has passed.
   januaryOffer: "on",
 
+  // The £25 programme price has no switch. It ends by itself after ten sales or on
+  // 31 January 2027. To end it early, delete its coupon in Stripe.
+
   // true = show the six-month plan (£99 a month for six months), false = hide it everywhere.
   showSixMonthPlan: true
 };

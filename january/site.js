@@ -38,6 +38,31 @@
   document.querySelectorAll("[data-usual-price]").forEach((element) => {
     element.hidden = offer === "on";
   });
+
+  // The £25 programme price only shows if Stripe still has places left. Before bookings
+  // open nobody can buy, so it's simply announced. If the check fails, the page says £30.
+  async function programmeOfferAvailable() {
+    if (Date.now() >= offerEnds) return false;
+    if (!bookingsOpen) return true;
+    const supabaseUrl = window.REFRAME_SUPABASE_CONFIG?.url;
+    if (!supabaseUrl) return false;
+    try {
+      const response = await fetch(supabaseUrl + "/functions/v1/programme-offer", { signal: AbortSignal.timeout(5000) });
+      return response.ok && (await response.json()).available === true;
+    } catch (error) {
+      console.error("The programme offer could not be checked:", error);
+      return false;
+    }
+  }
+  window.reframeProgrammeOffer = document.querySelector("[data-programme-offer], [data-product='personalised_programme']")
+    ? programmeOfferAvailable()
+    : Promise.resolve(false);
+  window.reframeProgrammeOffer.then((available) => {
+    document.querySelectorAll("[data-programme-offer]").forEach((element) => {
+      element.hidden = element.dataset.programmeOffer !== (available ? "on" : "off");
+    });
+  });
+
   document.querySelectorAll("[data-six-month]").forEach((element) => {
     element.hidden = element.dataset.sixMonth !== (sixMonth ? "on" : "off");
   });
