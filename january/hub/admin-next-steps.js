@@ -56,7 +56,8 @@
   return peopleCache;
  };
 
- /* finished: keys of jobs already done. names: Map of client id to name.
+ /* Saved titles say "[client]"; admin-tasks.js puts the name in when it draws the list.
+    finished: keys of jobs already done. names: Map of client id to name.
     Returns jobs to save, emails to offer, wording that must not be saved, who we're waiting for, and refunded purchases. */
  window.reframeNextSteps=async({finished,names})=>{
   const jobs=[],email=new Map(),live=new Map(),waiting=[];
@@ -108,7 +109,7 @@
    seen.add(kind);
    const name=names.get(x.user_id)||"New client",hello=/^New client/.test(name)?"there":first(name),to=contact.get(x.user_id)||"",bought=dateKey(new Date(x.created_at));
    if(ends.get(x.user_id)>=bought&&ends.get(x.user_id)<=today())return;
-   const next=(step,job,mail)=>add(step+":"+x.id,{user_id:x.user_id,...job},mail&&{to,...mail});
+   const next=(step,job,mail)=>add(step+":"+x.id,{user_id:x.user_id,...job,title:job.title.replace(name,"[client]")},mail&&{to,...mail});
    const answered=form.get(x.id),shared=ready.get(x.id);
 
    if(!shared){

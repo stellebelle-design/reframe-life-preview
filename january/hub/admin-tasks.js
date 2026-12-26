@@ -121,8 +121,8 @@
    if(error)throw error;
    let applications=[];
    try{applications=await applicationJobs();}catch(error){console.error("Could not load applications for Today:",error);status.textContent="New applications couldn’t be added to this list. Please check Applications.";}
-   // Names from the website forms are added here, not saved, so deleting a form leaves no copy.
-   const tasks=(data||[]).map(x=>({...x,...jobWording.get(x.source_key)})),open=[...applications,...tasks.filter(x=>x.status==="open")],done=tasks.filter(x=>x.status==="completed");
+   // Names and emails are added here, not saved, so deleting someone's information leaves no copy.
+   const tasks=(data||[]).map(x=>({...x,title:x.title.replace("[client]",()=>clientNames.get(x.user_id)||"a client"),...jobWording.get(x.source_key)})),open=[...applications,...tasks.filter(x=>x.status==="open")],done=tasks.filter(x=>x.status==="completed");
    open.sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")||a.created_at.localeCompare(b.created_at));
    done.sort((a,b)=>(b.completed_at||"").localeCompare(a.completed_at||""));
    const now=open.filter(x=>x.due_date&&x.due_date<=today());
@@ -176,7 +176,7 @@
   (forms||[]).forEach(form=>{
    if(!readyPurchases.has(form.purchase_id)&&!steps.refunded.has(form.purchase_id)){
     const key="programme-preparation:"+form.id;
-    desired.set(key,{source_key:key,title:"Write "+(clientNames.get(form.user_id)||"client")+"’s programme",category:"Programme preparation",details:"",user_id:form.user_id,due_date:window.reframeWorkingDaysAfter(form.submitted_at,5)});
+    desired.set(key,{source_key:key,title:"Write "+"[client]"+"’s programme",category:"Programme preparation",details:"",user_id:form.user_id,due_date:window.reframeWorkingDaysAfter(form.submitted_at,5)});
    }
   });
 
@@ -205,7 +205,7 @@
     const reflection=(reflections||[]).find(x=>x.user_id===uid&&x.period_start===latest.period_start);
     if(reflection&&!latest.reflection_reviewed_at){
      const key="progress-reflection:"+uid+":"+latest.period_start;
-     desired.set(key,{source_key:key,title:"Review "+(clientNames.get(uid)||"client")+"'s reflection",category:"Progress review",details:"Mark it completed once you’ve read it.",user_id:uid,due_date:window.reframeWorkingDaysAfter(reflection.updated_at||new Date(),2)});
+     desired.set(key,{source_key:key,title:"Review "+"[client]"+"'s reflection",category:"Progress review",details:"Mark it completed once you’ve read it.",user_id:uid,due_date:window.reframeWorkingDaysAfter(reflection.updated_at||new Date(),2)});
      return;
     }
     if(!reflection)return; // The client still needs to submit their reflection.
@@ -219,14 +219,14 @@
    if(todayKey>=due){
     const hasCheckins=(checkins||[]).some(x=>x.user_id===uid&&x.week_start>=start&&x.week_start<=due);
     const key="progress-review-due:"+uid+":"+start;
-    desired.set(key,{source_key:key,title:(hasCheckins?"Prepare ":"Check ")+(clientNames.get(uid)||"client")+"'s four-week review",category:"Progress review",details:hasCheckins?"Their weekly check-ins are ready for you to look back on.":"There were no check-ins this time, so ask how they’re getting on first.",user_id:uid,due_date:due});
+    desired.set(key,{source_key:key,title:(hasCheckins?"Prepare ":"Check ")+"[client]"+"'s four-week review",category:"Progress review",details:hasCheckins?"Their weekly check-ins are ready for you to look back on.":"There were no check-ins this time, so ask how they’re getting on first.",user_id:uid,due_date:due});
    }
   });
 
   (checkins||[]).forEach(item=>{
    if(!String(item.coach_feedback||"").trim()){
     const key="weekly-checkin-feedback:"+item.id;
-    desired.set(key,{source_key:key,title:"Respond to "+(clientNames.get(item.user_id)||"client")+"'s weekly check-in",category:"Client follow-up",details:item.support_needed?"They’ve asked for some support this week.":"",user_id:item.user_id,due_date:window.reframeWorkingDaysAfter(item.created_at,2)});
+    desired.set(key,{source_key:key,title:"Respond to "+"[client]"+"'s weekly check-in",category:"Client follow-up",details:item.support_needed?"They’ve asked for some support this week.":"",user_id:item.user_id,due_date:window.reframeWorkingDaysAfter(item.created_at,2)});
    }
   });
 
@@ -234,7 +234,7 @@
   if(communicationsError)throw communicationsError;
   (communications||[]).forEach(item=>{
    const key="communication:"+item.id;
-   desired.set(key,{source_key:key,title:"Send "+item.communication_type.toLowerCase()+" to "+(clientNames.get(item.user_id)||"client"),category:"Communication",details:item.details||"Tick it off once you’ve sent it.",user_id:item.user_id,due_date:null});
+   desired.set(key,{source_key:key,title:"Send "+item.communication_type.toLowerCase()+" to "+"[client]",category:"Communication",details:item.details||"Tick it off once you’ve sent it.",user_id:item.user_id,due_date:null});
   });
 
   for(const [key,task] of desired){

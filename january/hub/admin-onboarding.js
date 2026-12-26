@@ -132,12 +132,11 @@
       const unanswered=data.filter(item=>!String(item.coach_feedback||"").trim());
       for(const item of unanswered){
         const sourceKey="weekly-checkin-feedback:"+item.id;
-        const clientName=clientNames.get(item.user_id)||"client";
         const dueDate=window.reframeWorkingDaysAfter(item.created_at,2);
         const {error:taskError}=await client.from("admin_tasks").upsert({
           source_key:sourceKey,
           task_type:"workflow",
-          title:"Respond to "+clientName+"'s weekly check-in",
+          title:"Respond to [client]'s weekly check-in",
           category:"Client follow-up",
           details:item.support_needed?"They’ve asked for some support this week.":"",
           user_id:item.user_id,
