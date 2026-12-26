@@ -679,3 +679,26 @@
 .admin-top-dashboard-grid .admin-client-count{font-size:.68rem}
 @media(max-width:1050px){.admin-top-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-top-dashboard-grid>.admin-client-directory{grid-column:1/-1;max-height:390px}.admin-top-dashboard-grid .admin-client-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px}}
 @media(max-width:650px){.admin-top-dashboard-grid{grid-template-columns:1fr;gap:11px}.admin-top-dashboard-grid>.admin-task-centre,.admin-top-dashboard-grid>.admin-overview,.admin-top-dashboard-grid>.admin-client-directory{min-height:0;max-height:420px}.admin-top-dashboard-grid>.admin-client-directory{grid-column:auto}.admin-top-dashboard-grid .admin-client-directory-grid{grid-template-columns:1fr}}
+
+/* Applications: accept or decline */
+.application{padding:18px 20px;background:var(--white);border:1px solid var(--line);border-radius:10px}
+.application h4{margin:0;font:500 1.4rem/1.2 var(--serif);overflow-wrap:anywhere}
+.application-meta{margin:5px 0 0;color:var(--ink-soft);font-size:.85rem;overflow-wrap:anywhere}
+.application dl{margin:16px 0}
+.application dt{font-size:.85rem;font-weight:500}
+.application dd{margin:2px 0 13px;color:var(--ink-soft);font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.application-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.application .admin-save,.application .admin-row-button{min-height:42px;padding:10px 16px;font-size:.72rem}
+.application-reply,.application-email{display:grid;gap:14px}
+.application-reply{margin-top:18px;padding:18px;background:var(--cream);border-radius:10px}
+.application-reply p{margin:0;font-size:.9rem}
+.application-field label{display:block;margin-bottom:5px;font-size:.85rem;font-weight:500}
+.application-field input,.application-field select,.application-field textarea{width:100%;padding:11px;border:1px solid var(--stone);border-radius:7px;background:var(--white);color:var(--ink);font:400 1rem/1.5 var(--sans)}
+.application-field textarea{min-height:400px;resize:vertical}
+.application-tick{display:flex;align-items:center;gap:10px;font-size:.95rem;cursor:pointer}
+.application-tick input{width:19px;height:19px;accent-color:var(--ink)}
+.application-reply .application-note{padding:12px 14px;border-left:3px solid var(--stone);background:var(--cream-deep)}
+.application details summary{margin:12px 0;cursor:pointer;font-size:.9rem}
+#applicationsNew:empty{display:none}
+#applicationsNew{margin-top:14px}
+@media(max-width:600px){.application{padding:16px 14px}.application-reply{padding:14px 12px}}

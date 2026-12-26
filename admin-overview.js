@@ -11,6 +11,7 @@
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
  };
  const cards=[
+  {key:"applications",label:"Applications to review",hint:"New people waiting for your reply",href:"#adminApplications"},
   {key:"active",label:"Active clients",hint:"Clients with active hub access",href:"#adminCoachingOverview"},
   {key:"new",label:"New questionnaires",hint:"Submitted in the last 30 days",href:"#adminQuestionnaires"},
   {key:"prep",label:"Programmes to prepare",hint:"Questionnaires not yet marked ready",href:"#adminProgrammeReadiness"},
@@ -40,9 +41,10 @@
     db.from("client_progress_reviews").select("user_id,period_start,reflection_reviewed_at"),
     db.from("client_progress_reflections").select("user_id,period_start"),
     db.from("client_checkins").select("id,coach_feedback"),
-    db.from("admin_tasks").select("id,status").eq("status","open")
+    db.from("admin_tasks").select("id,status").eq("status","open"),
+    db.from("enquiries").select("id").eq("status","new")
    ]);
-   const [active,onboarding,readiness,reviews,reflections,checkins,tasks]=queries;
+   const [active,onboarding,readiness,reviews,reflections,checkins,tasks,applications]=queries;
    const errors=queries.filter(q=>q.error);
    const values={};
    if(!active.error)values.active=active.data?.length||0;
@@ -60,6 +62,7 @@
    }
    if(!checkins.error)values.checkins=(checkins.data||[]).filter(x=>!String(x.coach_feedback||"").trim()).length;
    if(!tasks.error)values.tasks=tasks.data?.length||0;
+   if(!applications.error)values.applications=applications.data?.length||0;
    render(values);
    if(errors.length){
     updated.textContent="Some figures couldn't be refreshed. Please try again; unavailable figures are shown as —.";

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="client-hub.css?v=20261123-dashboard-grid-1">
+  <link rel="stylesheet" href="client-hub.css?v=20261226-applications-1">
 <style>
 .sidebar-view-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;background:#f3eee9;border-radius:12px}
 .sidebar-view-switch button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.015em;line-height:1.2;color:#625b55;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
@@ -178,6 +178,13 @@
           <section id="clientProfilePanel" class="admin-client-profile" aria-live="polite" hidden><div class="admin-client-profile-heading"><div><p class="eyebrow">CLIENT PROFILE</p><h4 id="clientProfileName">Client name</h4><p id="clientProfileMeta"></p></div><button type="button" class="admin-menu-close" id="closeClientProfile" aria-label="Close client profile">×</button></div><div id="clientProfileSummary" class="admin-client-profile-grid"></div><div class="admin-client-profile-links"><a href="#adminQuestionnaires">Questionnaires</a><a href="#adminProgrammeReadiness">Programme readiness</a><a href="#adminWeeklyCheckins">Weekly check-ins</a><a href="#adminProgressReviews">Progress reviews</a><a href="#adminCommunications">Communications</a><a href="#adminDataRetention">Coaching &amp; retention</a></div><p class="admin-client-profile-note">These shortcuts take you to the relevant workspace sections. Client information is only shown in this private admin area.</p></section>
         </section>
         </div>
+        <section class="admin-task-centre" id="adminApplications" aria-labelledby="adminApplicationsTitle">
+          <div class="admin-task-centre-heading"><div><p class="eyebrow">NEW PEOPLE</p><h3 id="adminApplicationsTitle">Applications</h3><p>Read what people told you on the website, then accept or decline. You check and send each email yourself.</p></div><button type="button" class="admin-row-button" id="refreshApplications">Refresh applications</button></div>
+          <p id="applicationsMessage" class="admin-status" role="status" aria-live="polite">Applications will appear here.</p>
+          <p id="applicationsJanuary" class="admin-status" hidden></p>
+          <div id="applicationsNew" class="onboarding-admin-list"></div>
+          <details class="admin-completed-tasks"><summary>Decided <span id="applicationsDecidedCount">(0)</span></summary><div id="applicationsDecided" class="onboarding-admin-list"></div></details>
+        </section>
         <details class="admin-coaching-calendar admin-calendar-collapsible" id="adminCoachingCalendar"><summary class="admin-calendar-summary"><span><span class="eyebrow">DATES THAT MATTER</span><strong>Coaching calendar</strong><small>Programme starts, four-week milestones and estimated coaching end dates.</small></span><span class="admin-calendar-chevron" aria-hidden="true">⌄</span></summary><div class="admin-calendar-content"><div class="admin-calendar-refresh-row"><button type="button" class="admin-row-button" id="refreshCoachingCalendar">Refresh calendar</button></div><div class="admin-calendar-toolbar"><div class="admin-calendar-month-controls"><button type="button" id="calendarPrevious">‹</button><strong id="calendarMonthLabel"></strong><button type="button" id="calendarNext">›</button><button type="button" id="calendarToday">Today</button></div><label>Show <select id="calendarEventFilter"><option value="all">All coaching dates</option><option value="start">Programme starts</option><option value="review">Four-week milestones</option><option value="end">Programme ends</option></select></label></div><p id="coachingCalendarMessage" class="admin-status">Loading coaching dates…</p><div class="admin-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="admin-calendar-grid" id="coachingCalendarGrid"></div><div class="admin-calendar-agenda"><div><h4 id="calendarAgendaTitle">Upcoming coaching dates</h4><p>Select a date to see its coaching milestones.</p></div><div id="coachingCalendarAgenda"></div></div><div class="admin-calendar-legend"><span>Programme start · Four-week milestone · Estimated programme end</span></div></div></details>
         <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="Open workspace menu" aria-controls="adminSideMenu" aria-expanded="false"><span></span><span></span><span></span></button>
         <div class="admin-menu-backdrop" id="adminMenuBackdrop" hidden></div>
@@ -185,7 +192,7 @@
           <div class="admin-side-menu-heading"><div><p class="eyebrow">REFRAME LIFE</p><h3>Workspace menu</h3></div><button type="button" id="adminMenuClose" class="admin-menu-close" aria-label="Close workspace menu">×</button></div>
           <p class="admin-side-menu-label">YOUR SECTIONS</p>
           <nav class="admin-side-menu-links" aria-label="Admin workspace sections">
-            <a href="#adminTaskCentre">My tasks</a><a href="#adminOverview">Overview</a><a href="#adminClientDirectory">Clients</a><a href="#adminCoachingCalendar">Calendar</a><a href="#adminCoachingOverview">Coaching</a><a href="#adminProgrammeReadiness">Programmes</a><a href="#adminWeeklyCheckins">Check-ins</a><a href="#adminProgressReviews">Reviews</a><a href="#adminCommunications">Communications</a><a href="#adminQuestionnaires">Questionnaires</a><a href="#recipeAdminForm">Recipe Bank</a><a href="#adminDataRetention">Data retention</a>
+            <a href="#adminTaskCentre">My tasks</a><a href="#adminOverview">Overview</a><a href="#adminApplications">Applications</a><a href="#adminClientDirectory">Clients</a><a href="#adminCoachingCalendar">Calendar</a><a href="#adminCoachingOverview">Coaching</a><a href="#adminProgrammeReadiness">Programmes</a><a href="#adminWeeklyCheckins">Check-ins</a><a href="#adminProgressReviews">Reviews</a><a href="#adminCommunications">Communications</a><a href="#adminQuestionnaires">Questionnaires</a><a href="#recipeAdminForm">Recipe Bank</a><a href="#adminDataRetention">Data retention</a>
           </nav><p class="admin-side-menu-foot">A little shortcut to everything you need.</p>
         </aside>
         <form id="recipeAdminForm" class="admin-form">
@@ -324,11 +331,12 @@
   </dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="client-hub.js?v=20261123-retention-due-1"></script>
+  <script src="client-hub.js?v=20261226-applications-1"></script>
   <script src="client-communications.js?v=20261123-task-shortcuts-1"></script>
   <script src="admin-tasks.js?v=20261123-task-shortcuts-1"></script>
   <script src="admin-onboarding.js?v=20261123-task-shortcuts-1"></script>
-  <script src="admin-overview.js?v=20261123-overview-1"></script>
+  <script src="admin-overview.js?v=20261226-applications-1"></script>
+  <script src="admin-applications.js?v=20261226-applications-1"></script>
   <script src="admin-sidebar.js?v=20261123-sidebar-2"></script>
   <script src="admin-client-directory.js?v=20261123-client-directory-1"></script><script src="admin-coaching-calendar.js?v=20261123-in-app-1"></script>
   <script src="google-drive-picker.js?v=20261119-master-direct"></script>
