@@ -1,7 +1,7 @@
 // Preview only: switches off payments, sign-ups and form sending.
 // Not part of the real website.
 {
-  const pages = ["index.html", "get-started.html", "end-my-plan.html", "terms.html", "privacy.html"];
+  const pages = ["index.html", "get-started.html", "end-my-plan.html", "terms.html", "privacy.html", "../client-hub.html"];
   const note = document.createElement("div");
   note.setAttribute("role", "status");
   note.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:460px;margin:auto;padding:16px 20px;background:#17160F;color:#F3EFE6;font:16px/1.5 Inter,sans-serif;display:none";
