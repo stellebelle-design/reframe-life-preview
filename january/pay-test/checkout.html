@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Secure Reframe Life coaching and personalised programme checkout.">
+  <title>Secure Checkout — Reframe Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=616d5fef">
+</head>
+<body>
+  <header class="nav">
+    <a href="index.html" class="nav-logo">reframe <em>life</em></a>
+    <a class="nav-back" href="index.html">Back to website</a>
+  </header>
+<main class="page" data-bookings="soon">
+  <p class="eyebrow">Opening soon</p>
+  <h1>I open in <em>January</em></h1>
+  <p>You’ll be able to buy your programme here once I’m open. No payments are being taken at the moment.</p>
+  <p>If you have a question before then, email me at <a href="mailto:estelleschwarz74@gmail.com">estelleschwarz74@gmail.com</a>.</p>
+  <p style="margin-top:32px;"><a class="btn btn-primary" href="index.html">Back to website</a></p>
+</main>
+
+  <main class="checkout-page" data-bookings="open" hidden style="max-width:760px;margin:8rem auto 5rem;padding:0 1.5rem;">
+    <p class="eyebrow">PAY SECURELY</p>
+    <h1>Your <em>programme</em></h1>
+    <p>Check your programme below, then continue to secure checkout. Your payment details are entered directly into Stripe's secure form.</p>
+    <section id="account-gate" class="service-card" style="margin:2rem 0;padding:2rem;">
+      <h2 id="account-heading">Create your account or sign in</h2>
+      <p id="account-intro">Please use an account to link your payment securely to your Reframe Life client space.</p>
+      <form id="account-form">
+        <label for="account-email">Email address</label>
+        <input id="account-email" type="email" autocomplete="email" required style="display:block;width:100%;margin:.4rem 0 1rem;padding:.8rem;">
+        <label for="account-password">Password</label>
+        <input id="account-password" type="password" autocomplete="new-password" minlength="8" required style="display:block;width:100%;margin:.4rem 0 1rem;padding:.8rem;">
+        <label id="confirm-password-label" for="account-confirm-password">Confirm password</label>
+        <input id="account-confirm-password" type="password" autocomplete="new-password" minlength="8" required style="display:block;width:100%;margin:.4rem 0 1rem;padding:.8rem;">
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="create-account-button" type="submit">Create account</button>
+          <button class="btn" id="show-signin-button" type="button">I already have an account</button>
+        </div>
+      </form>
+      <p id="account-status" role="status" aria-live="polite"></p>
+      <p id="forgot-password" hidden><a href="../../client-hub.html">Forgot your password?</a></p>
+      <div id="signed-in-summary" hidden>
+        <p id="signed-in-email"></p>
+        <button class="btn" id="account-signout-button" type="button">Sign out</button>
+      </div>
+    </section>
+    <p id="coaching-note">Looking for coaching instead? <a href="../get-started.html" style="text-decoration:underline;">Tell me a bit about yourself first</a>. There’s nothing to pay at that point.</p>
+    <p class="checkout-test-notice" data-stripe-test-notice hidden style="text-align:left;">Website preview: checkout is currently in Stripe Test mode. No real payments will be taken.</p>
+    <div id="checkout-products" class="services-grid" style="margin:2rem 0;" hidden>
+      <article class="service-card"><h3>Personalised Training Programme</h3><p>A one-off training plan tailored to your goals, experience, lifestyle and available equipment. Includes exercises, sets, reps, rest guidance, a suggested weekly structure, progression guidance and suitable alternatives where appropriate. Your completed plan is shared through your Client Hub, and you can ask questions about the programme if you need anything clarified.</p><p>This is a standalone plan, not ongoing coaching; weekly check-ins, regular adjustments and ongoing one-to-one support are not included.</p><strong data-price="personalised_programme">£30</strong><p><button class="btn btn-primary" data-product="personalised_programme">Continue</button></p></article>
+      <article class="service-card"><h3>4-Week Coaching</h3><p>Four weeks of personalised coaching, including weekly check-ins, a programme review at the end of the four weeks, ongoing guidance, adjustments, Client Hub access and one-to-one chat support.</p><strong data-price="coaching_4_week">£119</strong><p><button class="btn btn-primary" data-product="coaching_4_week">Continue</button></p></article>
+      <article class="service-card"><h3>8-Week Coaching</h3><p>Eight weeks of personalised coaching, including weekly check-ins, a programme review every four weeks, additional reviews when needed, ongoing guidance, adjustments, Client Hub access and one-to-one chat support.</p><strong data-price="coaching_8_week">£219</strong><p><button class="btn btn-primary" data-product="coaching_8_week">Continue</button></p></article>
+      <article class="service-card"><h3>12-Week Coaching</h3><p>Twelve weeks of personalised coaching, including weekly check-ins, a programme review every four weeks, additional reviews when needed, ongoing guidance, adjustments, Client Hub access and one-to-one chat support.</p><strong>£309</strong><p><button class="btn btn-primary" data-product="coaching_12_week">Continue</button></p></article>
+      <article class="service-card"><h3>6-Month Ongoing Coaching</h3><p>Six months of personalised coaching with weekly check-ins, programme reviews every four weeks, additional reviews when needed, ongoing guidance, adjustments, Client Hub access and one-to-one chat support.</p>
+        <ul class="key-facts">
+          <li>£99 a month for six months. The first payment is today.</li>
+          <li>Six payments, £594 in total.</li>
+          <li>It ends after six months. You won’t be charged again unless you choose to carry on.</li>
+          <li>The price and payment dates won’t change during the six months.</li>
+          <li>If illness, injury or a serious change in your circumstances means you need to stop early, email me or use the <a href="../end-my-plan.html" style="text-decoration:underline;">“End my plan” form</a>. There’s nothing more to pay.</li>
+          <li>You can cancel within 14 days of ordering. If you asked me to start straight away, you’ll pay for what you’ve already received. See the full terms for details.</li>
+        </ul><strong>£99 a month for six months</strong><p><button class="btn btn-primary" data-product="coaching_6_month">Continue</button></p></article>
+    </div>
+    <section id="purchase-consents" class="service-card" hidden style="margin:2rem 0;padding:2rem;">
+      <h2>Before you continue</h2>
+      <p>Please read the <a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and choose when you would like your service and digital programme to begin.</p>
+      <label style="display:flex;gap:.75rem;align-items:flex-start;margin:1rem 0;">
+        <input id="terms-accepted" type="checkbox" style="margin-top:.35rem;">
+        <span>I have read and agree to the Terms &amp; Conditions and understand the programme, price and payment commitment shown above. <strong>(Required)</strong></span>
+      </label>
+      <label style="display:flex;gap:.75rem;align-items:flex-start;margin:1rem 0;">
+        <input id="age-confirmed" type="checkbox" style="margin-top:.35rem;">
+        <span>I am 18 or over. <strong>(Required)</strong></span>
+      </label>
+      <label style="display:flex;gap:.75rem;align-items:flex-start;margin:1rem 0;">
+        <input id="early-service-start" type="checkbox" style="margin-top:.35rem;">
+        <span>I expressly request that Reframe Life begins the consultation, preparation and coaching service during my 14-day cancellation period. I understand that, if I cancel during that period after the service has started, I may have to pay a proportionate amount for the service already provided. I also understand that I lose the right to cancel the service once it has been fully performed, where the legal conditions for this have been met. (Optional — leave unticked if you would prefer the service to wait until the 14 days have passed.)</span>
+      </label>
+      <label style="display:flex;gap:.75rem;align-items:flex-start;margin:1rem 0;">
+        <input id="early-digital-supply" type="checkbox" style="margin-top:.35rem;">
+        <span>I expressly consent to any digital training programme included in my purchase being supplied before the end of my 14-day cancellation period, and I acknowledge that I will lose my right to cancel the digital-content contract once supply begins. Reframe Life will send written confirmation of this consent and acknowledgement before supplying the digital programme. (Optional — leave unticked if you want the digital programme held until the 14 days have passed.)</span>
+      </label>
+      <p id="consent-help" role="status" aria-live="polite" style="font-size:.9rem;"></p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
+        <button id="consent-continue" class="btn btn-primary" type="button">Continue to secure payment</button>
+        <button id="consent-back" class="btn" type="button">Back</button>
+      </div>
+    </section>
+    <p id="checkout-status" role="status" aria-live="polite"></p>
+    <section id="checkout-panel" hidden style="margin-top:2rem;padding:2rem;background:#fff;border:1px solid var(--line);">
+      <div id="checkout-form"></div>
+    </section>
+    <p style="margin-top:2rem;font-size:.9rem;">Payments are processed securely by Stripe. Please review the programme details and applicable terms before paying.</p>
+    <p style="font-size:.9rem;"><a href="../privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=a45579e9"></script>
+  <script src="stripe-config.js?v=999509f7"></script>
+  <script src="site-config.js?v=458d30cd"></script>
+  <script src="site.js?v=089d36c9"></script>
+  <script src="checkout.js?v=b4c631aa"></script>
+<p style="position:fixed;bottom:0;left:0;right:0;z-index:99;margin:0;padding:10px 16px;background:#D9CFB4;color:#17160F;text-align:center;font:500 15px/1.5 Inter,sans-serif">Payment test page. Pretend cards only.</p>
+</body>
+</html>
