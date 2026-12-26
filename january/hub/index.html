@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Reframe Life client resource hub — recipes, nutrition guides and practical tools.">
+  <title>Client Hub — Reframe Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="client-hub.css?v=20261226-applications-1">
+<style>
+.sidebar-view-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;background:#f3eee9;border-radius:12px}
+.sidebar-view-switch button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.015em;line-height:1.2;color:#625b55;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.sidebar-view-switch button[aria-pressed="true"]{background:#fff;color:#3f3934;box-shadow:0 1px 4px rgba(0,0,0,.06);font-weight:600}
+.sidebar-view-switch button:focus-visible{outline:2px solid var(--stone);outline-offset:2px}
+@media(max-width:760px){.sidebar-view-switch{max-width:280px}.sidebar-view-switch button{font-size:15px}}
+.coaching-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.coaching-overview-stat{padding:12px 14px;background:#f7f3ee;border:1px solid #ebe3da;border-radius:12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.coaching-overview-stat small{color:#746b62;font-size:12px}
+.coaching-overview-stat strong{font-size:14px;font-weight:600;color:#403a35}
+.coaching-overview-note{padding:12px 14px;background:#fbf9f6;border-left:3px solid #c9b9a7;border-radius:0 10px 10px 0;line-height:1.55}
+@media(max-width:600px){.coaching-overview-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <a class="brand login-brand" href="../index.html">reframe <em>life</em></a>
+    <div class="login-card">
+      <p class="eyebrow">THE REFRAME LIFE CLIENT SPACE</p>
+      <h1>Your little space<br>to <em>feel your best.</em></h1>
+      <p class="login-intro">Sign in below to explore your recipes and resources.</p>
+      <form id="loginForm" onsubmit="event.preventDefault()">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password">
+        <button class="login-submit" id="loginSubmit" type="submit">Sign in <span>↗</span></button>
+        <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <p class="login-help">Access is available to active Reframe Life clients. If you need an account, please contact us.</p>
+    </div>
+    <a class="login-back" href="../index.html">Return to the main website</a>
+  </section>
+  <div class="hub-shell" id="hubShell" hidden>
+    <header class="hub-header">
+      <a class="brand" href="../index.html" aria-label="Reframe Life home">reframe <em>life</em></a>
+      <div class="header-right">
+        <button class="sign-out" id="signOutButton" type="button">Sign out</button>
+        <a class="back-link" href="../index.html">Back to website</a>
+      </div>
+    </header>
+
+    <div class="hub-layout">
+      <aside class="hub-sidebar" aria-label="Client Hub navigation">
+        <p class="sidebar-label">YOUR SPACE</p>
+        <div class="sidebar-view-switch" aria-label="Choose how to view your Client Hub">
+          <button type="button" id="hubFocusedView" aria-pressed="true">Focused view</button>
+          <button type="button" id="hubViewAll" aria-pressed="false">View all</button>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#home" class="sidebar-link active" data-section="home">Home</a>
+          <a href="#my-progress" class="sidebar-link" data-section="my-progress" id="sidebarProgress" hidden>My progress</a>
+          <a href="#recipes" class="sidebar-link" data-section="recipes">The Reframe Kitchen</a>
+          <a href="#guides" class="sidebar-link" data-section="guides">Nutrition guides</a>
+          <a href="#planning" class="sidebar-link" data-section="planning">Meal planning</a>
+          <a href="onboarding.html" class="sidebar-link">My questionnaire</a>
+          <a href="#adminPanel" class="sidebar-link admin-sidebar-link" id="sidebarAdmin" data-section="adminPanel" hidden><span>⚙</span> Admin tools</a>
+        </nav>
+        <div class="sidebar-note"><span>✦</span><p>Small steps.<br><em>Lasting habits.</em></p></div>
+      </aside>
+      <main class="hub-main">
+      <section class="welcome" id="home">
+        <p class="eyebrow">THE REFRAME LIFE CLIENT SPACE</p>
+        <h1>A little space to help<br>you <em>feel your best.</em></h1>
+        <p class="welcome-copy">Recipes, inspiration and practical resources to make healthy habits feel like a natural part of everyday life.</p>
+        <div class="welcome-note"><span class="note-star">✦</span><span>Your Reframe Life client space.</span></div>
+      </section>
+
+      <section class="client-dashboard" id="clientDashboard" aria-labelledby="dashboardTitle" hidden>
+        <div class="dashboard-heading">
+          <div><p class="eyebrow">A MOMENT FOR YOU</p><h2 id="dashboardTitle">Your coaching, <em>at a glance.</em></h2></div>
+          <span class="dashboard-status" id="dashboardStatus">Loading your details…</span>
+        </div>
+        <div class="dashboard-grid">
+          <article class="dashboard-card dashboard-coaching">
+            <p class="dashboard-label">YOUR PROGRAMME</p>
+            <h3 id="dashboardProgramme">Loading your programme…</h3>
+            <p id="dashboardProgrammeDetail">We're gathering your latest account details.</p>
+          </article>
+          <article class="dashboard-card">
+            <p class="dashboard-label">A GOOD PLACE TO START</p>
+            <h3 id="dashboardNextTitle">Your next step</h3>
+            <p id="dashboardNextCopy">We're checking where you are in your Reframe Life journey.</p>
+            <a class="dashboard-link" id="dashboardNextLink" href="onboarding.html">Open your questionnaire</a>
+          </article>
+        </div>
+        <article class="dashboard-card client-programme-access" id="clientProgrammeAccess" hidden>
+          <p class="dashboard-label">YOUR PERSONALISED PLAN</p>
+          <h3>Your programme is ready.</h3>
+          <p id="clientProgrammeAccessMessage">Your coach will also email you a copy of your personalised programme.</p>
+          <a class="dashboard-link" id="clientProgrammeLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open My Programme ↗</a>
+        </article>
+      </section>
+
+      <section class="section checkin-section" id="my-progress" aria-labelledby="checkinTitle" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">PROGRESS THAT GOES BEYOND THE SCALES</p><h2 id="checkinTitle">Your weekly <em>check-in.</em></h2>
+          <p class="section-intro">A little pause to notice how you're feeling, what's going well and where you'd like support. There are no perfect answers.</p></div>
+          <span class="recipe-count">JUST FOR YOU</span>
+        </div>
+        <form id="clientCheckinForm" class="checkin-form">
+          <div class="checkin-form-heading"><h3>How has your week been?</h3><p>Your answers are private to your Reframe Life coaching space.</p></div>
+          <label class="checkin-field">Week commencing
+            <input type="date" id="checkinWeek" required>
+          </label>
+          <div class="checkin-ratings">
+            <label class="checkin-field">How has your energy been?
+              <select id="checkinEnergy" required><option value="">Choose a rating</option><option value="1">1 – Very low</option><option value="2">2 – Low</option><option value="3">3 – In the middle</option><option value="4">4 – Good</option><option value="5">5 – Great</option></select>
+            </label>
+            <label class="checkin-field">How has your mood been?
+              <select id="checkinMood" required><option value="">Choose a rating</option><option value="1">1 – Very low</option><option value="2">2 – Low</option><option value="3">3 – In the middle</option><option value="4">4 – Good</option><option value="5">5 – Great</option></select>
+            </label>
+            <label class="checkin-field">How confident have you felt?
+              <select id="checkinConfidence" required><option value="">Choose a rating</option><option value="1">1 – Not confident</option><option value="2">2 – A little</option><option value="3">3 – Fairly</option><option value="4">4 – Confident</option><option value="5">5 – Very confident</option></select>
+            </label>
+            <label class="checkin-field">How consistent have your habits felt?
+              <select id="checkinConsistency" required><option value="">Choose a rating</option><option value="1">1 – Not at all</option><option value="2">2 – A little</option><option value="3">3 – Some of the time</option><option value="4">4 – Most of the time</option><option value="5">5 – Consistent</option></select>
+            </label>
+          </div>
+          <label class="checkin-field">What are you proud of this week? <span>Think about non-scale victories too.</span>
+            <textarea id="checkinWins" rows="3" maxlength="2000" placeholder="A small win, a positive change, something you managed…"></textarea>
+          </label>
+          <label class="checkin-field">What would you like support with?
+            <textarea id="checkinSupport" rows="3" maxlength="2000" placeholder="Anything you'd like us to talk through or focus on together…"></textarea>
+          </label>
+          <div class="checkin-actions"><button type="submit" class="admin-save" id="checkinSubmit">Save my check-in</button><p id="checkinMessage" role="status" aria-live="polite"></p></div>
+        </form>
+        <div class="checkin-history"><h3>Your recent check-ins</h3><div id="checkinHistory"><p>Loading your check-ins…</p></div></div><div class="progress-review-client" id="clientProgressReviews" hidden><h3>Your four-week progress reviews</h3><div id="clientProgressReviewList"></div></div>
+      </section>
+
+      <section class="quick-links" aria-label="Resource sections" hidden>
+        <a href="#recipes" class="quick-card quick-card-featured"><span><strong>The Reframe Kitchen</strong><small>Explore recipes for real life</small></span><b aria-hidden="true">↗</b></a>
+        <a href="#guides" class="quick-card"><span><strong>Nutrition guides</strong><small>Simple, useful know-how</small></span><b aria-hidden="true">↗</b></a>
+        <a href="#planning" class="quick-card"><span><strong>Meal planning</strong><small>Ideas to make the week easier</small></span><b aria-hidden="true">↗</b></a>
+        <a href="onboarding.html" class="quick-card"><span><strong>Your questionnaire</strong><small>Complete or update your programme details</small></span><b aria-hidden="true">↗</b></a>
+      </section>
+
+
+      <section class="admin-panel" id="adminPanel" hidden>
+        <div class="admin-heading">
+          <div><p class="eyebrow">PRIVATE ADMIN AREA</p><h2>Your admin <em>workspace.</em></h2><p class="section-intro">Everything you need to look after Reframe Life, gathered into simple sections. Open only what you need.</p></div>
+          <span class="admin-tag">ADMIN ONLY</span>
+        </div>
+        <div class="admin-top-dashboard-grid">
+        <section class="admin-task-centre" id="adminTaskCentre">
+          <div class="admin-task-centre-heading"><div><p class="eyebrow">YOUR DAILY OVERVIEW</p><h3>My tasks</h3><p>One place for client actions, follow-ups and the little things you want to remember.</p></div><button type="button" class="admin-save" id="openAdminTaskEditor">+ Add a task</button></div>
+          <div class="admin-task-summary" id="adminTaskSummary">Loading your tasks…</div>
+          <div class="admin-task-progress" aria-label="Task completion progress"><div class="admin-task-progress-label"><span id="adminTaskProgressLabel">Getting your task progress…</span><strong id="adminTaskProgressPercent">0%</strong></div><progress id="adminTaskProgress" max="100" value="0">0%</progress></div>
+          <div id="adminTaskList" class="admin-task-list"></div>
+          <details class="admin-completed-tasks"><summary>Completed tasks <span id="adminCompletedCount">(0)</span></summary><div id="adminCompletedTaskList"></div></details>
+          <p id="adminTaskMessage" class="admin-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-overview" id="adminOverview" aria-labelledby="adminOverviewTitle">
+          <div class="admin-overview-heading">
+            <div><p class="eyebrow">AT A GLANCE</p><h3 id="adminOverviewTitle">Your Reframe Life overview</h3><p>See how things are moving across your clients and coaching.</p></div>
+            <button type="button" class="admin-row-button" id="refreshAdminOverview">Refresh overview</button>
+          </div>
+          <div class="admin-overview-grid" id="adminOverviewGrid" aria-live="polite">
+            <p class="admin-status">Loading your business overview…</p>
+          </div>
+          <p class="admin-overview-updated" id="adminOverviewUpdated" role="status" aria-live="polite"></p>
+        </section>
+        <section class="admin-client-directory" id="adminClientDirectory" aria-labelledby="adminClientDirectoryTitle">
+          <div class="admin-client-directory-heading"><div><p class="eyebrow">YOUR PEOPLE</p><h3 id="adminClientDirectoryTitle">Client directory</h3><p>Find a client and see their coaching journey at a glance.</p></div><button type="button" class="admin-row-button" id="refreshClientDirectory">Refresh directory</button></div>
+          <div class="admin-client-directory-tools"><label class="admin-client-search"><span aria-hidden="true">⌕</span><input id="clientDirectorySearch" type="search" placeholder="Search clients by name…" aria-label="Search clients by name"></label><label class="admin-client-filter-label" for="clientDirectoryStatus">Show</label><select id="clientDirectoryStatus" class="admin-client-filter"><option value="all">All clients</option><option value="active">Active</option><option value="inactive">Inactive</option></select><span id="clientDirectoryCount" class="admin-client-count"></span></div>
+          <p id="clientDirectoryMessage" class="admin-status" role="status" aria-live="polite">Your clients will appear here.</p><div id="clientDirectoryGrid" class="admin-client-directory-grid"></div>
+          <section id="clientProfilePanel" class="admin-client-profile" aria-live="polite" hidden><div class="admin-client-profile-heading"><div><p class="eyebrow">CLIENT PROFILE</p><h4 id="clientProfileName">Client name</h4><p id="clientProfileMeta"></p></div><button type="button" class="admin-menu-close" id="closeClientProfile" aria-label="Close client profile">×</button></div><div id="clientProfileSummary" class="admin-client-profile-grid"></div><div class="admin-client-profile-links"><a href="#adminQuestionnaires">Questionnaires</a><a href="#adminProgrammeReadiness">Programme readiness</a><a href="#adminWeeklyCheckins">Weekly check-ins</a><a href="#adminProgressReviews">Progress reviews</a><a href="#adminCommunications">Communications</a><a href="#adminDataRetention">Coaching &amp; retention</a></div><p class="admin-client-profile-note">These shortcuts take you to the relevant workspace sections. Client information is only shown in this private admin area.</p></section>
+        </section>
+        </div>
+        <section class="admin-task-centre" id="adminApplications" aria-labelledby="adminApplicationsTitle">
+          <div class="admin-task-centre-heading"><div><p class="eyebrow">NEW PEOPLE</p><h3 id="adminApplicationsTitle">Applications</h3><p>Read what people told you on the website, then accept or decline. You check and send each email yourself.</p></div><button type="button" class="admin-row-button" id="refreshApplications">Refresh applications</button></div>
+          <p id="applicationsMessage" class="admin-status" role="status" aria-live="polite">Applications will appear here.</p>
+          <p id="applicationsJanuary" class="admin-status" hidden></p>
+          <div id="applicationsNew" class="onboarding-admin-list"></div>
+          <details class="admin-completed-tasks"><summary>Decided <span id="applicationsDecidedCount">(0)</span></summary><div id="applicationsDecided" class="onboarding-admin-list"></div></details>
+        </section>
+        <details class="admin-coaching-calendar admin-calendar-collapsible" id="adminCoachingCalendar"><summary class="admin-calendar-summary"><span><span class="eyebrow">DATES THAT MATTER</span><strong>Coaching calendar</strong><small>Programme starts, four-week milestones and estimated coaching end dates.</small></span><span class="admin-calendar-chevron" aria-hidden="true">⌄</span></summary><div class="admin-calendar-content"><div class="admin-calendar-refresh-row"><button type="button" class="admin-row-button" id="refreshCoachingCalendar">Refresh calendar</button></div><div class="admin-calendar-toolbar"><div class="admin-calendar-month-controls"><button type="button" id="calendarPrevious">‹</button><strong id="calendarMonthLabel"></strong><button type="button" id="calendarNext">›</button><button type="button" id="calendarToday">Today</button></div><label>Show <select id="calendarEventFilter"><option value="all">All coaching dates</option><option value="start">Programme starts</option><option value="review">Four-week milestones</option><option value="end">Programme ends</option></select></label></div><p id="coachingCalendarMessage" class="admin-status">Loading coaching dates…</p><div class="admin-calendar-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="admin-calendar-grid" id="coachingCalendarGrid"></div><div class="admin-calendar-agenda"><div><h4 id="calendarAgendaTitle">Upcoming coaching dates</h4><p>Select a date to see its coaching milestones.</p></div><div id="coachingCalendarAgenda"></div></div><div class="admin-calendar-legend"><span>Programme start · Four-week milestone · Estimated programme end</span></div></div></details>
+        <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="Open workspace menu" aria-controls="adminSideMenu" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div class="admin-menu-backdrop" id="adminMenuBackdrop" hidden></div>
+        <aside class="admin-side-menu" id="adminSideMenu" aria-label="Workspace navigation" aria-hidden="true" inert>
+          <div class="admin-side-menu-heading"><div><p class="eyebrow">REFRAME LIFE</p><h3>Workspace menu</h3></div><button type="button" id="adminMenuClose" class="admin-menu-close" aria-label="Close workspace menu">×</button></div>
+          <p class="admin-side-menu-label">YOUR SECTIONS</p>
+          <nav class="admin-side-menu-links" aria-label="Admin workspace sections">
+            <a href="#adminTaskCentre">My tasks</a><a href="#adminOverview">Overview</a><a href="#adminApplications">Applications</a><a href="#adminClientDirectory">Clients</a><a href="#adminCoachingCalendar">Calendar</a><a href="#adminCoachingOverview">Coaching</a><a href="#adminProgrammeReadiness">Programmes</a><a href="#adminWeeklyCheckins">Check-ins</a><a href="#adminProgressReviews">Reviews</a><a href="#adminCommunications">Communications</a><a href="#adminQuestionnaires">Questionnaires</a><a href="#recipeAdminForm">Recipe Bank</a><a href="#adminDataRetention">Data retention</a>
+          </nav><p class="admin-side-menu-foot">A little shortcut to everything you need.</p>
+        </aside>
+        <form id="recipeAdminForm" class="admin-form">
+          <input type="hidden" id="adminRecipeId">
+          <div class="admin-form-grid">
+            <label>Recipe title<input id="adminTitle" required maxlength="140"></label>
+            <label>Category<select id="adminCategory" required><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snacks">Snacks &amp; sweet</option></select></label>
+            <label class="admin-wide">Short description<textarea id="adminDescription" rows="2"></textarea></label>
+            <label>Ingredients <small>One ingredient per line</small><textarea id="adminIngredients" rows="5" required></textarea></label>
+            <label>Method <small>One step per line</small><textarea id="adminInstructions" rows="5" required></textarea></label>
+            <label>Prep time (minutes)<input id="adminPrep" type="number" min="0"></label>
+            <label>Cook time (minutes)<input id="adminCook" type="number" min="0"></label>
+            <label>Calories per serving<input id="adminCalories" type="number" min="0"></label>
+            <label>Protein (g)<input id="adminProtein" type="number" min="0" step="0.1"></label>
+            <label>Carbohydrates (g)<input id="adminCarbs" type="number" min="0" step="0.1"></label>
+            <label>Fat (g)<input id="adminFat" type="number" min="0" step="0.1"></label>
+            <label class="admin-wide">Recipe photo<input id="adminImage" type="file" accept="image/jpeg,image/png,image/webp"><small>Optional. JPG, PNG or WebP. Keep images reasonably small.</small></label>
+          </div>
+          <label class="admin-publish"><input id="adminPublished" type="checkbox"> Publish this recipe so active clients can see it</label>
+          <div class="admin-actions"><button class="admin-save" type="submit" id="adminSave">Save recipe</button><button class="admin-cancel" type="button" id="adminCancel" hidden>Cancel edit</button><span id="adminMessage" role="status" aria-live="polite"></span></div>
+        </form>
+        <div class="admin-list-wrap"><h3>Your recipes</h3><div id="adminRecipeList" class="admin-recipe-list"></div></div>
+        <div class="admin-list-wrap checkin-admin-wrap" id="adminWeeklyCheckins">
+          <div class="admin-submissions-heading"><div><h3>Weekly client check-ins</h3><p class="section-intro">Review clients' wellbeing ratings, wins and requests for support.</p></div><button type="button" class="admin-row-button" id="refreshCheckins">Refresh check-ins</button></div>
+          <p id="checkinAdminMessage" class="admin-status" role="status" aria-live="polite">Check-ins will appear here.</p>
+          <div id="checkinAdminList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap progress-review-admin-wrap" id="adminProgressReviews"><div class="admin-submissions-heading"><div><h3>Four-week progress reviews</h3><p class="section-intro">Bring together a client’s recent check-ins and record progress and next steps.</p></div><button type="button" class="admin-row-button" id="refreshProgressReviews">Refresh reviews</button></div><p id="progressReviewAdminMessage" class="admin-status" role="status" aria-live="polite">Choose a client to begin.</p><div id="progressReviewAdmin"></div></div><div class="admin-list-wrap coaching-overview-wrap" id="adminCoachingOverview">
+          <div class="admin-submissions-heading"><div><h3>Coaching overview</h3><p class="section-intro">A simple timeline for active six-month clients, with programme access and links to their progress reviews.</p></div><button type="button" class="admin-row-button" id="refreshCoachingOverview">Refresh clients</button></div>
+          <p id="coachingOverviewMessage" class="admin-status" role="status" aria-live="polite">Ongoing coaching clients will appear here.</p>
+          <div id="coachingOverviewList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap programme-readiness-wrap" id="adminProgrammeReadiness">
+          <div class="admin-submissions-heading"><div><h3>Programme readiness</h3><p class="section-intro">Mark a client's programme as ready once you've finished preparing and shared it with them.</p></div><button type="button" class="admin-row-button" id="refreshProgrammeReadiness">Refresh clients</button></div>
+          <p id="programmeReadinessMessage" class="admin-status" role="status" aria-live="polite">Client questionnaires will appear here.</p>
+          <div id="programmeReadinessList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap client-retention-admin-wrap" id="adminDataRetention">
+          <div class="admin-submissions-heading"><div><h3>Coaching end dates &amp; data retention</h3><p class="section-intro">When a client's coaching has actually ended, record the date here. Their coaching information is then due for secure deletion six months later. Payment and accounting records are kept separately.</p></div><button type="button" class="admin-row-button" id="refreshClientRetentionAdmin">Refresh clients</button></div>
+          <p id="clientRetentionAdminMessage" class="admin-status" role="status" aria-live="polite">Client retention dates will appear here.</p>
+          <div id="clientRetentionAdminList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap onboarding-admin-wrap" id="adminQuestionnaires">
+          <div class="admin-submissions-heading"><div><h3>Client questionnaires</h3><p class="section-intro">Private submissions from clients with paid or active programmes.</p></div><button type="button" class="admin-row-button" id="refreshOnboarding">Refresh submissions</button></div>
+          <p id="onboardingAdminMessage" class="admin-status" role="status" aria-live="polite">Submissions will appear here.</p>
+          <div id="onboardingAdminList" class="onboarding-admin-list"></div>
+        </div>
+        <div class="admin-list-wrap client-communications-wrap" id="adminCommunications">
+          <div class="admin-submissions-heading"><div><h3>Client communications</h3><p class="section-intro">Keep track of welcome messages, programme emails, progress follow-ups and coaching end messages.</p></div><button type="button" class="admin-row-button" id="refreshClientCommunications">Refresh tasks</button></div>
+          <form id="clientCommunicationForm" class="communication-form">
+            <label>Client<select id="communicationClient" required><option value="">Loading clients…</option></select></label>
+            <label>Message type<select id="communicationType" required><option>Welcome message</option><option>Programme email</option><option>Progress review follow-up</option><option>Coaching ending message</option><option>Other</option></select></label>
+            <label class="communication-details-field">What do you need to send?<textarea id="communicationDetails" rows="2" maxlength="1000" placeholder="A short reminder of what the message needs to include…"></textarea></label>
+            <div class="communication-form-actions"><button type="submit" class="admin-save" id="saveCommunicationTask">Add to to-do list</button><p id="communicationFormMessage" role="status" aria-live="polite"></p></div>
+          </form>
+          <p id="clientCommunicationsMessage" class="admin-status" role="status" aria-live="polite">Your communication tasks will appear here.</p>
+          <p class="communication-central-note">Outstanding messages are shown in <a href="#adminTaskCentre">My Tasks at the top of this page</a>. Sent messages are included in the completed task history there.</p>
+        </div>
+      </section>
+
+      <section class="section recipes-section" id="recipes">
+        <div class="section-heading">
+          <div><p class="eyebrow">GOOD FOOD, NO FOOD RULES</p><h2>The Reframe <em>Kitchen.</em></h2><p class="section-intro">Everyday recipes with lovely ingredients, plenty of flavour and room to make them your own.</p></div>
+          <span class="recipe-count" id="recipeCount">06 RECIPES</span>
+        </div>
+        <div class="recipe-tools">
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="recipeSearch" type="search" placeholder="Find a recipe or ingredient..." aria-label="Search recipes"></label>
+          <div class="filters" role="group" aria-label="Filter recipes">
+            <button class="filter active" data-filter="all" aria-pressed="true">All recipes</button>
+            <button class="filter" data-filter="breakfast" aria-pressed="false">Breakfast</button>
+            <button class="filter" data-filter="lunch" aria-pressed="false">Lunch</button>
+            <button class="filter" data-filter="dinner" aria-pressed="false">Dinner</button>
+            <button class="filter" data-filter="snacks" aria-pressed="false">Snacks &amp; sweet</button>
+          </div>
+        </div>
+
+        <div class="recipe-grid" id="recipeGrid">
+          <article class="recipe-card" data-category="breakfast" data-search="berry yoghurt breakfast bowl greek yogurt berries granola oats">
+            <div class="recipe-art art-berry"><span class="art-label">A FRESH START</span><span class="food-mark">✿</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>BREAKFAST</span><span>10 MIN</span></div><h3>Berry yoghurt breakfast bowl</h3><p>Creamy yoghurt, seasonal berries and a little crunch.</p><button class="recipe-open" data-recipe="berry">View recipe <span>↗</span></button></div>
+          </article>
+          <article class="recipe-card" data-category="lunch" data-search="chicken fajita rice bowl peppers avocado lunch">
+            <div class="recipe-art art-fajita"><span class="art-label">MIDDAY FAVOURITE</span><span class="food-mark">✳</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>LUNCH</span><span>25 MIN</span></div><h3>Chicken fajita rice bowl</h3><p>Colourful peppers, warmly spiced chicken and rice.</p><button class="recipe-open" data-recipe="fajita">View recipe <span>↗</span></button></div>
+          </article>
+          <article class="recipe-card" data-category="dinner" data-search="lemon salmon orzo spinach dinner pasta">
+            <div class="recipe-art art-salmon"><span class="art-label">WEEKDAY COMFORT</span><span class="food-mark">❋</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>DINNER</span><span>30 MIN</span></div><h3>Lemon salmon orzo</h3><p>A bright, comforting one-pan dinner with spinach.</p><button class="recipe-open" data-recipe="salmon">View recipe <span>↗</span></button></div>
+          </article>
+          <article class="recipe-card" data-category="breakfast" data-search="overnight oats apple cinnamon breakfast">
+            <div class="recipe-art art-oats"><span class="art-label">MAKE-AHEAD MAGIC</span><span class="food-mark">✧</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>BREAKFAST</span><span>5 MIN + CHILL</span></div><h3>Apple &amp; cinnamon overnight oats</h3><p>An easy breakfast ready and waiting in the fridge.</p><button class="recipe-open" data-recipe="oats">View recipe <span>↗</span></button></div>
+          </article>
+          <article class="recipe-card" data-category="dinner" data-search="crispy chickpea sweet potato tray bake vegetarian dinner">
+            <div class="recipe-art art-tray"><span class="art-label">PLANT-POWERED</span><span class="food-mark">❊</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>DINNER</span><span>35 MIN</span></div><h3>Sweet potato &amp; chickpea traybake</h3><p>Hands-off cooking with a lovely mix of textures.</p><button class="recipe-open" data-recipe="tray">View recipe <span>↗</span></button></div>
+          </article>
+          <article class="recipe-card" data-category="snacks" data-search="chocolate banana yoghurt bites snack sweet">
+            <div class="recipe-art art-bites"><span class="art-label">A LITTLE SOMETHING</span><span class="food-mark">♡</span></div>
+            <div class="recipe-info"><div class="recipe-meta"><span>SNACKS &amp; SWEET</span><span>15 MIN + FREEZE</span></div><h3>Chocolate banana yoghurt bites</h3><p>A simple freezer treat for when you fancy something sweet.</p><button class="recipe-open" data-recipe="bites">View recipe <span>↗</span></button></div>
+          </article>
+        </div>
+        <p class="empty-state" id="emptyState" hidden>No recipes match that search yet. Try another ingredient or category.</p>
+        <p class="content-note">Recipe cards shown here are sample content for the prototype. Ingredients, quantities and nutritional details will be checked before publication.</p>
+      </section>
+
+      <section class="section lower-sections" id="guides">
+        <div class="lower-card"><p class="eyebrow">A LITTLE KNOW-HOW</p><h2>Nutrition, <em>made simpler.</em></h2><p>Friendly, evidence-informed guides to help you understand the basics and make choices that work for your life.</p><a href="#coming-soon">Explore nutrition guides <span>↗</span></a></div>
+        <div class="lower-card lower-card-dark" id="planning"><p class="eyebrow">MAKE SPACE FOR WHAT MATTERS</p><h2>A calmer kind<br>of <em>meal planning.</em></h2><p>Flexible planning prompts, shopping-list ideas and practical ways to make busy weeks feel easier.</p><a href="#coming-soon">Explore planning tools <span>↗</span></a></div>
+      </section>
+
+      <section class="coming-soon" id="coming-soon"><span>✦</span><p class="eyebrow">MORE TO COME</p><h2>Small steps. <em>Lasting habits.</em></h2><p>New recipes and resources will be added as the Reframe Life library grows.</p></section>
+      </main>
+    </div>
+    <footer class="hub-footer"><a class="brand" href="../index.html">reframe <em>life</em></a><span>© 2026 Reframe Life Coaching</span><span><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a></span><a href="../index.html">Return to the main website</a></footer>
+  </div>
+
+  <dialog class="admin-task-dialog" id="adminTaskDialog" aria-labelledby="adminTaskDialogTitle">
+    <button class="dialog-close" id="closeAdminTaskEditor" type="button" aria-label="Close task editor">×</button>
+    <p class="eyebrow">YOUR TASK LIST</p><h2 id="adminTaskDialogTitle">Add a task</h2>
+    <form id="adminTaskForm" class="admin-task-form">
+      <input type="hidden" id="adminTaskId">
+      <label>Task title<input id="adminTaskTitle" maxlength="180" required placeholder="e.g. Prepare Sarah's programme"></label>
+      <label>Client (optional)<select id="adminTaskClient"><option value="">General task — no client</option></select></label>
+      <label>Category<select id="adminTaskCategory"><option>Programme preparation</option><option>Progress review</option><option>Client follow-up</option><option>Communication</option><option>Business admin</option><option>Other</option></select></label>
+      <label>Due date (optional)<input id="adminTaskDue" type="date"></label>
+      <label>Notes (optional)<textarea id="adminTaskDetails" rows="3" maxlength="2000" placeholder="Add any details you want to remember…"></textarea></label>
+      <div class="admin-task-dialog-actions"><button type="submit" class="admin-save" id="saveAdminTask">Save task</button><button type="button" class="admin-cancel" id="cancelAdminTaskEditor">Cancel</button><p id="adminTaskFormMessage" role="status" aria-live="polite"></p></div>
+    </form>
+  </dialog>
+  <dialog class="recipe-dialog" id="recipeDialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="dialogClose" aria-label="Close recipe">×</button>
+    <p class="eyebrow" id="dialogCategory">RECIPE</p><h2 id="dialogTitle">Recipe title</h2><p id="dialogDescription" class="dialog-description"></p>
+    <div class="dialog-columns"><div><h3>You'll need</h3><ul id="dialogIngredients"></ul></div><div><h3>Let's make it</h3><ol id="dialogMethod"></ol></div></div>
+    <p class="dialog-footnote">Sample recipe preview. Final quantities and nutrition information should be verified before client use.</p>
+  </dialog>
+  <script src="demo-data.js"></script>
+  <script src="client-hub.js?v=20261226-applications-1"></script>
+  <script src="client-communications.js?v=20261123-task-shortcuts-1"></script>
+  <script src="admin-tasks.js?v=20261123-task-shortcuts-1"></script>
+  <script src="admin-onboarding.js?v=20261123-task-shortcuts-1"></script>
+  <script src="admin-overview.js?v=20261226-applications-1"></script>
+  <script src="admin-applications.js?v=20261226-applications-1"></script>
+  <script src="admin-sidebar.js?v=20261123-sidebar-2"></script>
+  <script src="admin-client-directory.js?v=20261123-client-directory-1"></script><script src="admin-coaching-calendar.js?v=20261123-in-app-1"></script>
+</body>
+</html>
