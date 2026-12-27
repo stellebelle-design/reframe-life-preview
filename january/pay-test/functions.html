@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Code to copy into Supabase</title>
+<style>body{margin:0;background:#F3EFE6;color:#17160F;font:17px/1.6 Inter,system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:40px 20px 80px}h1{font:300 2.2rem/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 8px}section{background:#E4DDCC;padding:24px;margin-top:24px}h2{font:500 1.15rem/1.4 Inter,system-ui,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}p{margin:0 0 14px}button{font:inherit;min-height:48px;padding:0 22px;border:1px solid #17160F;background:#F3EFE6;color:#17160F;cursor:pointer}button:focus-visible{outline:3px solid #A98B57;outline-offset:3px}details{margin-top:14px}textarea{box-sizing:border-box;width:100%;height:240px;margin-top:10px;font:12px/1.5 ui-monospace,Menlo,monospace}output{display:block;margin-top:10px;min-height:1.6em}</style></head><body><main>
+<h1>Code to copy into Supabase</h1><p>Do these one at a time, in this order. There are no keys or passwords in the code.</p>
+<section><h2>1. programme-offer</h2><p>New. It has 40 lines.</p><button type="button" data-copy="c1">Copy the code for programme-offer</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c1" readonly spellcheck="false" aria-label="Code for programme-offer">
+import Stripe from &quot;npm:stripe@17.7.0&quot;;
+
+// Tells the website whether the £25 January price for the one-off programme is still
+// available. Anyone can call it, and it only ever answers yes or no.
+// The coupon in Stripe holds the limits: £5 off, ten sales, ends 31 January 2027.
+// create-checkout-session makes the same check again before anyone pays.
+
+const offerStarts = Date.UTC(2027, 0, 1);
+const offerEnds = Date.UTC(2027, 1, 1); // midnight UK time at the end of 31 January 2027
+const headers = {
+  &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+  &quot;Access-Control-Allow-Methods&quot;: &quot;GET, OPTIONS&quot;,
+};
+
+// Remembered briefly, so a busy page doesn&#x27;t ask Stripe every time.
+let remembered = { available: false, until: 0 };
+
+async function isAvailable() {
+  const couponId = Deno.env.get(&quot;STRIPE_PROGRAMME_COUPON&quot;)?.trim();
+  // In Stripe test mode the offer works before January too, so it can be tried out.
+  const testMode = /^[a-z]+_test_/.test(Deno.env.get(&quot;STRIPE_SECRET_KEY&quot;) ?? &quot;&quot;);
+  if (!couponId || (!testMode &amp;&amp; Date.now() &lt; offerStarts) || Date.now() &gt;= offerEnds) return false;
+  if (Date.now() &lt; remembered.until) return remembered.available;
+
+  const stripe = new Stripe(Deno.env.get(&quot;STRIPE_SECRET_KEY&quot;)!, { httpClient: Stripe.createFetchHttpClient() });
+  const coupon = await stripe.coupons.retrieve(couponId);
+  remembered = { available: coupon.valid === true, until: Date.now() + 30_000 };
+  return remembered.available;
+}
+
+Deno.serve(async (req) =&gt; {
+  if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers });
+  if (req.method !== &quot;GET&quot;) return Response.json({ error: &quot;Method not allowed.&quot; }, { status: 405, headers });
+  try {
+    return Response.json({ available: await isAvailable() }, { headers });
+  } catch (error) {
+    console.error(&quot;The programme offer could not be checked:&quot;, error);
+    return Response.json({ error: &quot;The offer couldn&#x27;t be checked.&quot; }, { status: 503, headers });
+  }
+});
+</textarea></details></section>
+<section><h2>2. stripe-webhook</h2><p>Replaces the one that’s there. It has 361 lines.</p><button type="button" data-copy="c2">Copy the code for stripe-webhook</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c2" readonly spellcheck="false" aria-label="Code for stripe-webhook">
+import Stripe from &quot;npm:stripe@17.7.0&quot;;
+import { createClient } from &quot;npm:@supabase/supabase-js@2&quot;;
+
+const stripeKey = Deno.env.get(&quot;STRIPE_SECRET_KEY&quot;)!;
+const webhookSecret = Deno.env.get(&quot;STRIPE_WEBHOOK_SECRET&quot;)!;
+
+const supabaseUrl = Deno.env.get(&quot;PROJECT_URL&quot;)!;
+const serviceRoleKey = Deno.env.get(&quot;PROJECT_SERVICE_ROLE_KEY&quot;)!;
+
+const stripe = new Stripe(stripeKey, {
+  httpClient: Stripe.createFetchHttpClient(),
+});
+
+const cryptoProvider = Stripe.createSubtleCryptoProvider();
+const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+// Keep general client access active if the client has
+// at least one paid or active purchase.
+async function syncClientAccess(userId: string) {
+  const { data, error } = await supabase
+    .from(&quot;client_purchases&quot;)
+    .select(&quot;payment_status&quot;)
+    .eq(&quot;user_id&quot;, userId);
+
+  if (error) throw error;
+
+  const hasAccess = (data ?? []).some(
+    (purchase) =&gt;
+      purchase.payment_status === &quot;paid&quot; ||
+      purchase.payment_status === &quot;active&quot;
+  );
+
+  const { error: accessError } = await supabase
+    .from(&quot;client_access&quot;)
+    .upsert(
+      {
+        user_id: userId,
+        status: hasAccess ? &quot;active&quot; : &quot;inactive&quot;,
+      },
+      { onConflict: &quot;user_id&quot; }
+    );
+
+  if (accessError) throw accessError;
+}
+
+// The six-month plan is six payments of £99 and then stops. Checkout can only
+// start an open-ended subscription, so a schedule is attached here to end it.
+// Safe to run again if Stripe resends the event.
+// create-checkout-session starts the plan in Stripe&#x27;s &quot;flexible&quot; billing mode, which
+// older API versions can&#x27;t change, so these calls name the same version as it does.
+const billingApi = { apiVersion: &quot;2026-03-25.dahlia&quot; };
+
+async function endAfterSixPayments(subscriptionId: string) {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const scheduleId = typeof subscription.schedule === &quot;string&quot;
+    ? subscription.schedule
+    : subscription.schedule?.id;
+  const schedule = scheduleId
+    ? await stripe.subscriptionSchedules.retrieve(scheduleId, billingApi)
+    : await stripe.subscriptionSchedules.create({ from_subscription: subscriptionId }, billingApi);
+
+  if (schedule.end_behavior === &quot;cancel&quot;) return;
+
+  await stripe.subscriptionSchedules.update(schedule.id, {
+    end_behavior: &quot;cancel&quot;,
+    phases: [
+      {
+        start_date: schedule.phases[0].start_date,
+        duration: { interval: &quot;month&quot;, interval_count: 6 },
+        items: subscription.items.data.map((item) =&gt; ({
+          price: item.price.id,
+          quantity: item.quantity,
+        })),
+      },
+    ],
+  } as unknown as Stripe.SubscriptionScheduleUpdateParams, billingApi);
+}
+
+// Update the coaching purchase when Stripe reports
+// a subscription status change.
+async function updateSubscription(subscription: Stripe.Subscription) {
+  const { data: purchase, error: lookupError } = await supabase
+    .from(&quot;client_purchases&quot;)
+    .select(&quot;user_id&quot;)
+    .eq(&quot;stripe_subscription_id&quot;, subscription.id)
+    .maybeSingle();
+
+  if (lookupError) throw lookupError;
+
+  if (!purchase) {
+    throw new Error(
+      `No purchase found for subscription ${subscription.id}`
+    );
+  }
+
+  // Keep access during Stripe&#x27;s payment retry period.
+  // Remove coaching access once the subscription is no
+  // longer active, trialing or past_due.
+  const purchaseStatus: &quot;active&quot; | &quot;inactive&quot; =
+    [&quot;active&quot;, &quot;trialing&quot;, &quot;past_due&quot;].includes(subscription.status)
+      ? &quot;active&quot;
+      : &quot;inactive&quot;;
+
+  const { error: updateError } = await supabase
+    .from(&quot;client_purchases&quot;)
+    .update({ payment_status: purchaseStatus })
+    .eq(&quot;stripe_subscription_id&quot;, subscription.id);
+
+  if (updateError) throw updateError;
+
+  // This preserves general access if another paid
+  // purchase exists for the same client.
+  await syncClientAccess(purchase.user_id);
+
+  console.log(
+    &quot;Subscription updated:&quot;,
+    subscription.id,
+    purchaseStatus
+  );
+}
+
+// Revoke a one-off purchase only after Stripe confirms a full refund.
+// Partial refunds do not automatically remove client access.
+async function handleRefund(charge: Stripe.Charge) {
+  if (!charge.refunded) return;
+
+  // Subscription payments are linked through their invoice, not the
+  // Checkout Session&#x27;s PaymentIntent field.
+  const invoiceId =
+    typeof charge.invoice === &quot;string&quot;
+      ? charge.invoice
+      : charge.invoice?.id;
+
+  if (invoiceId) {
+    const invoice = await stripe.invoices.retrieve(invoiceId);
+    const subscriptionId =
+      typeof invoice.subscription === &quot;string&quot;
+        ? invoice.subscription
+        : invoice.subscription?.id;
+
+    if (subscriptionId) {
+      const { data: purchase, error: lookupError } = await supabase
+        .from(&quot;client_purchases&quot;)
+        .select(&quot;user_id&quot;)
+        .eq(&quot;stripe_subscription_id&quot;, subscriptionId)
+        .maybeSingle();
+
+      if (lookupError) throw lookupError;
+      if (!purchase) {
+        throw new Error(`No purchase found for refunded subscription ${subscriptionId}`);
+      }
+
+      // A refunded invoice does not itself cancel an active subscription.
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+      const stillEntitled = [&quot;active&quot;, &quot;trialing&quot;, &quot;past_due&quot;].includes(subscription.status);
+
+      if (!stillEntitled) {
+        const { error: updateError } = await supabase
+          .from(&quot;client_purchases&quot;)
+          .update({ payment_status: &quot;inactive&quot; })
+          .eq(&quot;stripe_subscription_id&quot;, subscriptionId);
+        if (updateError) throw updateError;
+      }
+
+      await syncClientAccess(purchase.user_id);
+      console.log(
+        &quot;Subscription invoice refund processed:&quot;,
+        invoiceId,
+        subscriptionId,
+        stillEntitled ? &quot;access retained&quot; : &quot;access inactive&quot;
+      );
+      return;
+    }
+  }
+
+  // One-off purchases are matched directly using their PaymentIntent.
+  const paymentIntentId =
+    typeof charge.payment_intent === &quot;string&quot;
+      ? charge.payment_intent
+      : charge.payment_intent?.id;
+
+  if (!paymentIntentId) {
+    console.warn(&quot;Refunded charge has no PaymentIntent:&quot;, charge.id);
+    return;
+  }
+
+  const { data: purchase, error: lookupError } = await supabase
+    .from(&quot;client_purchases&quot;)
+    .select(&quot;user_id&quot;)
+    .eq(&quot;stripe_payment_intent_id&quot;, paymentIntentId)
+    .maybeSingle();
+
+  if (lookupError) throw lookupError;
+  if (!purchase) {
+    throw new Error(`No purchase found for refunded PaymentIntent ${paymentIntentId}`);
+  }
+
+  const { error: updateError } = await supabase
+    .from(&quot;client_purchases&quot;)
+    .update({ payment_status: &quot;refunded&quot; })
+    .eq(&quot;stripe_payment_intent_id&quot;, paymentIntentId);
+
+  if (updateError) throw updateError;
+
+  await syncClientAccess(purchase.user_id);
+  console.log(&quot;Full one-off refund recorded:&quot;, paymentIntentId);
+}
+Deno.serve(async (req) =&gt; {
+  if (req.method !== &quot;POST&quot;) {
+    return new Response(&quot;Method not allowed&quot;, { status: 405 });
+  }
+
+  const signature = req.headers.get(&quot;stripe-signature&quot;);
+
+  if (!signature) {
+    return new Response(&quot;Missing Stripe signature&quot;, { status: 400 });
+  }
+
+  let event: Stripe.Event;
+
+  try {
+    const body = await req.text();
+
+    event = await stripe.webhooks.constructEventAsync(
+      body,
+      signature,
+      webhookSecret,
+      undefined,
+      cryptoProvider
+    );
+  } catch (error) {
+    console.error(&quot;Webhook signature verification failed:&quot;, error);
+    return new Response(&quot;Invalid signature&quot;, { status: 400 });
+  }
+
+  try {
+    // Successful one-off payments and completed subscriptions.
+    if (
+      event.type === &quot;checkout.session.completed&quot; ||
+      event.type === &quot;checkout.session.async_payment_succeeded&quot;
+    ) {
+      const session = event.data.object as Stripe.Checkout.Session;
+
+      if (session.payment_status !== &quot;paid&quot;) {
+        return new Response(&quot;Payment not completed&quot;, { status: 200 });
+      }
+
+      const userId =
+        session.metadata?.supabase_user_id ||
+        session.client_reference_id;
+
+      const productKey = session.metadata?.product_key;
+
+      const validProducts = [
+        &quot;personalised_programme&quot;,
+        &quot;coaching_4_week&quot;,
+        &quot;coaching_8_week&quot;,
+        &quot;coaching_12_week&quot;,
+        &quot;coaching_6_month&quot;,
+      ];
+
+      if (!userId || !productKey || !validProducts.includes(productKey)) {
+        console.error(&quot;Missing or invalid purchase metadata&quot;);
+        return new Response(&quot;Invalid purchase metadata&quot;, { status: 400 });
+      }
+
+      let subscriptionId: string | null = null;
+      let paymentIntentId: string | null = null;
+      let purchaseStatus: &quot;paid&quot; | &quot;active&quot; = &quot;paid&quot;;
+
+      if (typeof session.payment_intent === &quot;string&quot;) {
+        paymentIntentId = session.payment_intent;
+      } else if (session.payment_intent?.id) {
+        paymentIntentId = session.payment_intent.id;
+      }
+
+      if (session.mode === &quot;subscription&quot; &amp;&amp; session.subscription) {
+        subscriptionId =
+          typeof session.subscription === &quot;string&quot;
+            ? session.subscription
+            : session.subscription.id;
+
+        const subscription = await stripe.subscriptions.retrieve(
+          subscriptionId
+        );
+
+        if (
+          subscription.status !== &quot;active&quot; &amp;&amp;
+          subscription.status !== &quot;trialing&quot;
+        ) {
+          return new Response(&quot;Subscription is not active&quot;, {
+            status: 200,
+          });
+        }
+
+        purchaseStatus = &quot;active&quot;;
+      }
+
+      const { error: purchaseError } = await supabase
+        .from(&quot;client_purchases&quot;)
+        .upsert(
+          {
+            user_id: userId,
+            stripe_checkout_session_id: session.id,
+            stripe_subscription_id: subscriptionId,
+            stripe_payment_intent_id: paymentIntentId,
+            product_key: productKey,
+            payment_status: purchaseStatus,
+          },
+          { onConflict: &quot;stripe_checkout_session_id&quot; }
+        );
+
+      if (purchaseError) throw purchaseError;
+
+      await syncClientAccess(userId);
+
+      // If this fails, the error makes Stripe send the event again.
+      if (productKey === &quot;coaching_6_month&quot; &amp;&amp; subscriptionId) {
+        await endAfterSixPayments(subscriptionId);
+      }
+
+      console.log(&quot;Purchase recorded successfully:&quot;, session.id);
+    }
+
+    // Stripe reports subscription status changes here.
+    if (event.type === &quot;customer.subscription.updated&quot;) {
+      const subscription = event.data.object as Stripe.Subscription;
+      await updateSubscription(subscription);
+    }
+
+    // Stripe reports a subscription that has ended here.
+    if (event.type === &quot;customer.subscription.deleted&quot;) {
+      const subscription = event.data.object as Stripe.Subscription;
+      await updateSubscription(subscription);
+    }
+
+    // Handle completed full refunds; partial refunds retain access.
+    if (event.type === &quot;charge.refunded&quot;) {
+      // Fetched again because newer Stripe events leave out the charge&#x27;s invoice.
+      const charge = await stripe.charges.retrieve((event.data.object as Stripe.Charge).id);
+      await handleRefund(charge);
+    }
+
+    // Record failed payment attempts in the logs.
+    // Stripe can retry the payment; access is not removed
+    // just because of the first failed attempt.
+    if (event.type === &quot;invoice.payment_failed&quot;) {
+      const invoice = event.data.object as Stripe.Invoice;
+
+      console.warn(
+        &quot;Subscription invoice payment failed:&quot;,
+        invoice.id
+      );
+    }
+
+    return new Response(&quot;Webhook received&quot;, { status: 200 });
+  } catch (error) {
+    console.error(&quot;Webhook processing failed:&quot;, error);
+    return new Response(&quot;Webhook processing failed&quot;, { status: 500 });
+  }
+});
+</textarea></details></section>
+<section><h2>3. create-checkout-session</h2><p>Replaces the one that’s there. It has 210 lines.</p><button type="button" data-copy="c3">Copy the code for create-checkout-session</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c3" readonly spellcheck="false" aria-label="Code for create-checkout-session">
+import Stripe from &quot;npm:stripe@latest&quot;;
+
+const allowedOrigins = new Set([
+  &quot;https://www.reframelifecoaching.co.uk&quot;,
+  &quot;https://reframelifecoaching.co.uk&quot;,
+  &quot;https://stellebelle-design.github.io&quot;,
+]);
+const corsHeadersFor = (origin: string | null) =&gt; ({
+  &quot;Access-Control-Allow-Origin&quot;: origin &amp;&amp; allowedOrigins.has(origin)
+    ? origin
+    : &quot;https://www.reframelifecoaching.co.uk&quot;,
+  &quot;Access-Control-Allow-Headers&quot;: &quot;authorization, x-client-info, apikey, content-type&quot;,
+  &quot;Access-Control-Allow-Methods&quot;: &quot;POST, OPTIONS&quot;,
+  &quot;Vary&quot;: &quot;Origin&quot;,
+});
+
+const products = {
+  personalised_programme: { priceEnv: &quot;STRIPE_PRICE_PERSONALISED_PROGRAMME&quot;, mode: &quot;payment&quot; },
+  coaching_4_week: { priceEnv: &quot;STRIPE_PRICE_COACHING_4_WEEK&quot;, mode: &quot;payment&quot; },
+  coaching_8_week: { priceEnv: &quot;STRIPE_PRICE_COACHING_8_WEEK&quot;, mode: &quot;payment&quot; },
+  coaching_12_week: { priceEnv: &quot;STRIPE_PRICE_COACHING_12_WEEK&quot;, mode: &quot;payment&quot; },
+  coaching_6_month: { priceEnv: &quot;STRIPE_PRICE_COACHING_6_MONTH&quot;, mode: &quot;subscription&quot; },
+} as const;
+
+type ProductKey = keyof typeof products;
+
+// Must match TERMS_VERSION in checkout.js.
+const TERMS_VERSION = &quot;2026-12-26&quot;;
+
+const januaryOfferUnavailable =
+  &quot;The January price isn&#x27;t available for this order. Please email estelleschwarz74@gmail.com and I&#x27;ll help.&quot;;
+
+// January offer: £20 off either plan. The coupon in Stripe holds the limits
+// (five redemptions in total, ends 31 January 2027), so both plans share them.
+const januaryOfferProducts = new Set&lt;ProductKey&gt;([&quot;coaching_4_week&quot;, &quot;coaching_8_week&quot;]);
+
+// January price for the one-off programme: £5 off for the first ten sales. Its own
+// coupon holds the limits (ten redemptions, ends 31 January 2027).
+const programmeOfferStarts = Date.UTC(2027, 0, 1);
+const programmeOfferEnds = Date.UTC(2027, 1, 1);
+
+// In Stripe test mode the offer works before January too, so it can be tried out.
+async function programmeOfferAvailable(stripe: Stripe, testMode: boolean, couponId?: string) {
+  if (!couponId || (!testMode &amp;&amp; Date.now() &lt; programmeOfferStarts) || Date.now() &gt;= programmeOfferEnds) return false;
+  try {
+    return (await stripe.coupons.retrieve(couponId)).valid === true;
+  } catch (error) {
+    if ((error as { code?: string }).code === &quot;resource_missing&quot;) return false; // the coupon was deleted
+    throw error;
+  }
+}
+
+// The page showed a different price from the one we&#x27;d charge, so nothing is started.
+const programmePriceChanged = (available: boolean, headers: Record&lt;string, string&gt;) =&gt;
+  Response.json({
+    programmeOffer: available,
+    error: available
+      ? &quot;The January price is available, so this programme is £25. You haven&#x27;t been charged. Please continue again at the new price.&quot;
+      : &quot;The January price has ended, so this programme is now £30. You haven&#x27;t been charged. Please continue again if you&#x27;d like to go ahead.&quot;,
+  }, { status: 409, headers });
+
+Deno.serve(async (req) =&gt; {
+  const corsHeaders = corsHeadersFor(req.headers.get(&quot;origin&quot;));
+  if (req.method === &quot;OPTIONS&quot;) {
+    return new Response(&quot;ok&quot;, { headers: corsHeaders });
+  }
+
+  if (req.method !== &quot;POST&quot;) {
+    return Response.json({ error: &quot;Method not allowed.&quot; }, { status: 405, headers: corsHeaders });
+  }
+
+  let buyingProgramme = false;
+  try {
+    const secretKey = Deno.env.get(&quot;STRIPE_SECRET_KEY&quot;);
+    if (!secretKey) {
+      return Response.json({ error: &quot;Stripe has not been configured yet.&quot; }, { status: 500, headers: corsHeaders });
+    }
+
+    const authorization = req.headers.get(&quot;authorization&quot;) || &quot;&quot;;
+    const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
+    const supabaseUrl = Deno.env.get(&quot;PROJECT_URL&quot;) || Deno.env.get(&quot;SUPABASE_URL&quot;);
+    const supabaseAnonKey = Deno.env.get(&quot;PROJECT_ANON_KEY&quot;) || Deno.env.get(&quot;SUPABASE_ANON_KEY&quot;) || Deno.env.get(&quot;SUPABASE_PUBLISHABLE_KEY&quot;);
+    if (!bearer || !supabaseUrl || !supabaseAnonKey) {
+      return Response.json({ error: &quot;Please sign in before starting checkout.&quot; }, { status: 401, headers: corsHeaders });
+    }
+
+    const authResponse = await fetch(new URL(&quot;/auth/v1/user&quot;, supabaseUrl), {
+      headers: {
+        &quot;apikey&quot;: supabaseAnonKey,
+        &quot;Authorization&quot;: &quot;Bearer &quot; + bearer,
+      },
+    });
+    if (!authResponse.ok) {
+      return Response.json({ error: &quot;Your sign-in has expired. Please sign in again.&quot; }, { status: 401, headers: corsHeaders });
+    }
+    const user = await authResponse.json();
+    if (!user?.id || !user?.email) {
+      return Response.json({ error: &quot;We couldn&#x27;t verify your account. Please sign in again.&quot; }, { status: 401, headers: corsHeaders });
+    }
+
+    const body = await req.json();
+    const productKey = body?.productKey as ProductKey;
+    if (!productKey || !Object.hasOwn(products, productKey)) {
+      return Response.json({ error: &quot;Please choose a valid Reframe Life product.&quot; }, { status: 400, headers: corsHeaders });
+    }
+    if (body?.termsAccepted !== true || body?.termsVersion !== TERMS_VERSION) {
+      return Response.json({ error: &quot;Please read and accept the current Terms &amp; Conditions before continuing.&quot; }, { status: 400, headers: corsHeaders });
+    }
+    if (body?.ageConfirmed !== true) {
+      return Response.json({ error: &quot;Please confirm that you&#x27;re 18 or over before continuing.&quot; }, { status: 400, headers: corsHeaders });
+    }
+    const januaryOffer = body?.januaryOffer === true;
+    const januaryCoupon = Deno.env.get(&quot;STRIPE_JANUARY_COUPON&quot;)?.trim();
+    if (januaryOffer &amp;&amp; (!januaryOfferProducts.has(productKey) || !januaryCoupon)) {
+      return Response.json({ error: januaryOfferUnavailable }, { status: 400, headers: corsHeaders });
+    }
+    const earlyServiceStartRequested = body?.earlyServiceStartRequested === true;
+    const earlyDigitalSupplyConsent = body?.earlyDigitalSupplyConsent === true;
+    const digitalCancellationRightAcknowledged = body?.digitalCancellationRightAcknowledged === true;
+    if (earlyDigitalSupplyConsent !== digitalCancellationRightAcknowledged) {
+      return Response.json({ error: &quot;The digital-content consent and acknowledgement must both be confirmed.&quot; }, { status: 400, headers: corsHeaders });
+    }
+    const consentRecordedAt = new Date().toISOString();
+    const consentMetadata = {
+      terms_accepted: &quot;true&quot;,
+      terms_version: TERMS_VERSION,
+      terms_accepted_at: consentRecordedAt,
+      age_confirmed: &quot;true&quot;,
+      january_offer: String(januaryOffer),
+      early_service_start: String(earlyServiceStartRequested),
+      early_digital_supply: String(earlyDigitalSupplyConsent),
+      digital_cancel_ack: String(digitalCancellationRightAcknowledged),
+    };
+
+    const product = products[productKey];
+    const priceId = Deno.env.get(product.priceEnv)?.trim();
+    if (!priceId || !priceId.startsWith(&quot;price_&quot;)) {
+      return Response.json({ error: &quot;The selected product price has not been configured yet.&quot; }, { status: 500, headers: corsHeaders });
+    }
+
+    const stripe = new Stripe(secretKey, {
+      apiVersion: &quot;2026-03-25.dahlia&quot; as never,
+    });
+
+    buyingProgramme = productKey === &quot;personalised_programme&quot;;
+    const programmeCoupon = Deno.env.get(&quot;STRIPE_PROGRAMME_COUPON&quot;)?.trim();
+    const programmeOffer = buyingProgramme &amp;&amp; await programmeOfferAvailable(stripe, /^[a-z]+_test_/.test(secretKey), programmeCoupon);
+    if (buyingProgramme &amp;&amp; programmeOffer !== (body?.programmeOffer === true)) {
+      return programmePriceChanged(programmeOffer, corsHeaders);
+    }
+    const coupon = januaryOffer ? januaryCoupon : programmeOffer ? programmeCoupon : undefined;
+
+    const sessionParams = {
+      ui_mode: &quot;form&quot;,
+      mode: product.mode,
+      line_items: [{ price: priceId, quantity: 1 }],
+      ...(coupon ? { discounts: [{ coupon }] } : {}),
+      // An unpaid £25 checkout closes after about half an hour, the shortest Stripe allows.
+      ...(programmeOffer ? { expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
+      billing_address_collection: &quot;auto&quot;,
+      phone_number_collection: { enabled: false },
+      automatic_tax: { enabled: false },
+      submit_type: &quot;auto&quot;,
+      integration_identifier: &quot;custom_embedded_web_0001&quot;,
+      client_reference_id: user.id,
+      customer_email: user.email,
+      metadata: {
+        supabase_user_id: user.id,
+        product_key: productKey,
+        ...consentMetadata,
+      },
+      ...(product.mode === &quot;subscription&quot;
+        ? {
+            payment_method_collection: &quot;always&quot; as const,
+            subscription_data: {
+              metadata: {
+                supabase_user_id: user.id,
+                product_key: productKey,
+                ...consentMetadata,
+              },
+            },
+          }
+        : {
+            payment_intent_data: {
+              metadata: {
+                supabase_user_id: user.id,
+                product_key: productKey,
+                ...consentMetadata,
+              },
+            },
+          }),
+    } as unknown as Stripe.Checkout.SessionCreateParams;
+
+    const session = await stripe.checkout.sessions.create(sessionParams);
+    if (!session.client_secret) {
+      throw new Error(&quot;Stripe did not return a Checkout form client secret.&quot;);
+    }
+
+    return Response.json({ client_secret: session.client_secret }, { headers: corsHeaders });
+  } catch (error) {
+    console.error(&quot;Stripe Checkout session creation failed:&quot;, error);
+    // Stripe refuses a coupon that has reached its limit or passed its end date.
+    const stripeError = error as { code?: string; param?: string };
+    if (stripeError?.code === &quot;coupon_expired&quot; || stripeError?.param?.startsWith(&quot;discounts&quot;)) {
+      if (buyingProgramme) return programmePriceChanged(false, corsHeaders);
+      return Response.json({ error: januaryOfferUnavailable }, { status: 400, headers: corsHeaders });
+    }
+    return Response.json({ error: &quot;We couldn&#x27;t start secure checkout. Please try again or contact Reframe Life.&quot; }, { status: 500, headers: corsHeaders });
+  }
+});
+</textarea></details></section>
+</main><script>
+document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
+  const box = document.getElementById(button.dataset.copy), says = button.nextElementSibling;
+  try { await navigator.clipboard.writeText(box.value); says.textContent = "Copied. Now paste it into Supabase."; }
+  catch (_) { box.closest("details").open = true; box.focus(); box.select(); says.textContent = "Press Command and C to copy the selected code."; }
+}));
+</script></body></html>
