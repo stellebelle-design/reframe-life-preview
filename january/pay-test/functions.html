@@ -489,14 +489,14 @@ Deno.serve(async (req) =&gt; {
     const authorization = req.headers.get(&quot;authorization&quot;) || &quot;&quot;;
     const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
     const supabaseUrl = Deno.env.get(&quot;PROJECT_URL&quot;) || Deno.env.get(&quot;SUPABASE_URL&quot;);
-    const supabaseAnonKey = Deno.env.get(&quot;PROJECT_ANON_KEY&quot;) || Deno.env.get(&quot;SUPABASE_ANON_KEY&quot;) || Deno.env.get(&quot;SUPABASE_PUBLISHABLE_KEY&quot;);
-    if (!bearer || !supabaseUrl || !supabaseAnonKey) {
+    const supabaseKey = Deno.env.get(&quot;PROJECT_ANON_KEY&quot;) || Deno.env.get(&quot;PROJECT_SERVICE_ROLE_KEY&quot;);
+    if (!bearer || !supabaseUrl || !supabaseKey) {
       return Response.json({ error: &quot;Please sign in before starting checkout.&quot; }, { status: 401, headers: corsHeaders });
     }
 
     const authResponse = await fetch(new URL(&quot;/auth/v1/user&quot;, supabaseUrl), {
       headers: {
-        &quot;apikey&quot;: supabaseAnonKey,
+        &quot;apikey&quot;: supabaseKey,
         &quot;Authorization&quot;: &quot;Bearer &quot; + bearer,
       },
     });
@@ -560,6 +560,10 @@ Deno.serve(async (req) =&gt; {
     }
     const coupon = januaryOffer ? januaryCoupon : programmeOffer ? programmeCoupon : undefined;
 
+    const origin = req.headers.get(&quot;origin&quot;);
+    const site = origin &amp;&amp; allowedOrigins.has(origin) ? origin : &quot;https://www.reframelifecoaching.co.uk&quot;;
+    const returnUrl = `${site}/order-confirmed.html?programme=${productKey}&amp;session_id={CHECKOUT_SESSION_ID}`;
+
     const sessionParams = {
       ui_mode: &quot;form&quot;,
       mode: product.mode,
@@ -567,11 +571,8 @@ Deno.serve(async (req) =&gt; {
       ...(coupon ? { discounts: [{ coupon }] } : {}),
       // An unpaid £25 checkout closes after about half an hour, the shortest Stripe allows.
       ...(programmeOffer ? { expires_at: Math.floor(Date.now() / 1000) + 31 * 60 } : {}),
-      billing_address_collection: &quot;auto&quot;,
-      phone_number_collection: { enabled: false },
-      automatic_tax: { enabled: false },
-      submit_type: &quot;auto&quot;,
-      integration_identifier: &quot;custom_embedded_web_0001&quot;,
+      // Only used if a payment method sends the buyer to another site and back.
+      return_url: returnUrl,
       client_reference_id: user.id,
       customer_email: user.email,
       metadata: {
@@ -581,7 +582,6 @@ Deno.serve(async (req) =&gt; {
       },
       ...(product.mode === &quot;subscription&quot;
         ? {
-            payment_method_collection: &quot;always&quot; as const,
             subscription_data: {
               metadata: {
                 supabase_user_id: user.id,
