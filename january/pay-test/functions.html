@@ -407,8 +407,9 @@ Deno.serve(async (req) =&gt; {
   }
 });
 </textarea></details></section>
-<section><h2>3. create-checkout-session</h2><p>Replaces the one that’s there. It has 210 lines.</p><button type="button" data-copy="c3">Copy the code for create-checkout-session</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c3" readonly spellcheck="false" aria-label="Code for create-checkout-session">
+<section><h2>3. create-checkout-session</h2><p>Replaces the one that’s there. It has 206 lines.</p><button type="button" data-copy="c3">Copy the code for create-checkout-session</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c3" readonly spellcheck="false" aria-label="Code for create-checkout-session">
 import Stripe from &quot;npm:stripe@latest&quot;;
+import { createClient } from &quot;npm:@supabase/supabase-js@2&quot;;
 
 const allowedOrigins = new Set([
   &quot;https://www.reframelifecoaching.co.uk&quot;,
@@ -488,24 +489,19 @@ Deno.serve(async (req) =&gt; {
 
     const authorization = req.headers.get(&quot;authorization&quot;) || &quot;&quot;;
     const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
-    const supabaseUrl = Deno.env.get(&quot;PROJECT_URL&quot;) || Deno.env.get(&quot;SUPABASE_URL&quot;);
-    const supabaseKey = Deno.env.get(&quot;PROJECT_ANON_KEY&quot;) || Deno.env.get(&quot;PROJECT_SERVICE_ROLE_KEY&quot;);
-    if (!bearer || !supabaseUrl || !supabaseKey) {
+    if (!bearer) {
       return Response.json({ error: &quot;Please sign in before starting checkout.&quot; }, { status: 401, headers: corsHeaders });
     }
 
-    const authResponse = await fetch(new URL(&quot;/auth/v1/user&quot;, supabaseUrl), {
-      headers: {
-        &quot;apikey&quot;: supabaseKey,
-        &quot;Authorization&quot;: &quot;Bearer &quot; + bearer,
-      },
-    });
-    if (!authResponse.ok) {
-      return Response.json({ error: &quot;Your sign-in has expired. Please sign in again.&quot; }, { status: 401, headers: corsHeaders });
+    const supabase = createClient(Deno.env.get(&quot;PROJECT_URL&quot;)!, Deno.env.get(&quot;PROJECT_SERVICE_ROLE_KEY&quot;)!);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(bearer);
+    if (authError) console.error(&quot;Sign-in check failed:&quot;, authError.status, authError.message);
+    // 401 means Supabase refused our own key, so signing in again wouldn&#x27;t help.
+    if (authError?.status === 401) {
+      return Response.json({ error: &quot;We couldn&#x27;t check your sign-in because of a problem on our side. Please contact Reframe Life.&quot; }, { status: 500, headers: corsHeaders });
     }
-    const user = await authResponse.json();
-    if (!user?.id || !user?.email) {
-      return Response.json({ error: &quot;We couldn&#x27;t verify your account. Please sign in again.&quot; }, { status: 401, headers: corsHeaders });
+    if (!user?.email) {
+      return Response.json({ error: &quot;We couldn&#x27;t verify your sign-in. Please sign out and sign in again.&quot; }, { status: 401, headers: corsHeaders });
     }
 
     const body = await req.json();
