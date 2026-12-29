@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Email alerts: code to copy</title>
+<style>body{margin:0;background:#F3EFE6;color:#17160F;font:17px/1.6 Inter,system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:40px 20px 80px}h1{font:300 2.2rem/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 8px}section{background:#E4DDCC;padding:24px;margin-top:24px}h2{font:500 1.15rem/1.4 Inter,system-ui,sans-serif;margin:0 0 4px;overflow-wrap:anywhere}p{margin:0 0 14px}button{font:inherit;min-height:48px;padding:0 22px;border:1px solid #17160F;background:#F3EFE6;color:#17160F;cursor:pointer}button:focus-visible{outline:3px solid #A98B57;outline-offset:3px}details{margin-top:14px}textarea{box-sizing:border-box;width:100%;height:240px;margin-top:10px;font:12px/1.5 ui-monospace,Menlo,monospace}output{display:block;margin-top:10px;min-height:1.6em}</style></head><body><main>
+<h1>Email alerts: code to copy</h1><p>Do these one at a time, in this order. There are no keys or passwords in the code.</p>
+<section><h2>1. form-alert</h2><p>New function. It has 77 lines.</p><button type="button" data-copy="c1">Copy form-alert</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c1" readonly spellcheck="false" aria-label="Code for form-alert">
+import { createClient } from &quot;npm:@supabase/supabase-js@2&quot;;
+
+// Emails Estelle when someone sends a form on the website.
+//
+// The database calls this for every new row in public.enquiries and
+// public.plan_end_requests (supabase/migrations/20261229_form_alerts.sql), with only
+// the table&#x27;s name and the row&#x27;s id. An email goes out only if that row really exists
+// and has just arrived, so nobody can set off emails by calling this address.
+// The email never contains the person&#x27;s details, so those stay in Supabase.
+//
+// Secrets: RESEND_API_KEY and ALERT_EMAIL, plus PROJECT_URL and
+// PROJECT_SERVICE_ROLE_KEY, which the other functions already use.
+// Until a domain is verified in Resend, ALERT_EMAIL must be the address the
+// Resend account was opened with.
+const alerts: Record&lt;string, { subject: string; text: string }&gt; = {
+  enquiries: {
+    subject: &quot;New Reframe Life enquiry&quot;,
+    text: &quot;Someone has filled in your “Tell me about you” form. You promise a reply within two working days.\n\nRead it in Applications in your admin hub: https://www.reframelifecoaching.co.uk/client-hub.html&quot;,
+  },
+  plan_end_requests: {
+    subject: &quot;Reply within 24 hours: someone has asked to end their plan&quot;,
+    text: &quot;Someone has used your “End my plan” form. You promise to confirm their end date by email within 24 hours.\n\nRead it in Supabase: Table Editor, then plan_end_requests.&quot;,
+  },
+};
+
+const isId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+Deno.serve(async (req) =&gt; {
+  if (req.method !== &quot;POST&quot;) return new Response(&quot;Method not allowed&quot;, { status: 405 });
+
+  const body = await req.json().catch(() =&gt; null);
+  const table = String(body?.table ?? &quot;&quot;);
+  const id = String(body?.id ?? &quot;&quot;);
+  if (!Object.hasOwn(alerts, table) || !isId.test(id)) {
+    return new Response(&quot;Nothing to send&quot;, { status: 200 });
+  }
+
+  const apiKey = Deno.env.get(&quot;RESEND_API_KEY&quot;)?.trim();
+  const alertEmail = Deno.env.get(&quot;ALERT_EMAIL&quot;)?.trim();
+  if (!apiKey || !alertEmail) {
+    console.error(&quot;RESEND_API_KEY or ALERT_EMAIL is missing.&quot;);
+    return new Response(&quot;Not set up&quot;, { status: 500 });
+  }
+
+  const supabase = createClient(Deno.env.get(&quot;PROJECT_URL&quot;)!, Deno.env.get(&quot;PROJECT_SERVICE_ROLE_KEY&quot;)!);
+  const { data: row, error } = await supabase
+    .from(table)
+    .select(&quot;id&quot;)
+    .eq(&quot;id&quot;, id)
+    .gte(&quot;created_at&quot;, new Date(Date.now() - 10 * 60_000).toISOString())
+    .maybeSingle();
+  if (error) {
+    console.error(&quot;The new form entry could not be checked:&quot;, error.message);
+    return new Response(&quot;Check failed&quot;, { status: 500 });
+  }
+  if (!row) return new Response(&quot;Nothing to send&quot;, { status: 200 });
+
+  const response = await fetch(&quot;https://api.resend.com/emails&quot;, {
+    method: &quot;POST&quot;,
+    headers: {
+      &quot;Authorization&quot;: &quot;Bearer &quot; + apiKey,
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      // One email for each form entry, even if this is called twice.
+      &quot;Idempotency-Key&quot;: &quot;form-alert-&quot; + id,
+    },
+    body: JSON.stringify({
+      from: &quot;Reframe Life website &lt;onboarding@resend.dev&gt;&quot;,
+      to: [alertEmail],
+      ...alerts[table],
+    }),
+  });
+  if (!response.ok) {
+    console.error(&quot;Form alert email failed:&quot;, response.status, await response.text());
+    return new Response(&quot;Email failed&quot;, { status: 502 });
+  }
+  return new Response(&quot;Sent&quot;, { status: 200 });
+});
+</textarea></details></section>
+<section><h2>2. Database setup</h2><p>For the SQL Editor. It has 112 lines.</p><button type="button" data-copy="c2">Copy Database setup</button><output aria-live="polite"></output><details><summary>See the code</summary><textarea id="c2" readonly spellcheck="false" aria-label="Code for Database setup">
+-- Reframe Life: answers from the &quot;Tell me about you&quot; (get-started.html) and
+-- &quot;End my plan&quot; (end-my-plan.html) forms.
+-- Run once in the Supabase SQL Editor. Safe to run again.
+-- Visitors can only add an entry. Only admins can read, change or delete them.
+create table if not exists public.enquiries (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null check (char_length(email) between 3 and 254 and position(&#x27;@&#x27; in email) &gt; 1),
+  plan text not null check (plan in (&#x27;coaching_4_week&#x27;,&#x27;coaching_8_week&#x27;,&#x27;coaching_12_week&#x27;,&#x27;coaching_6_month&#x27;,&#x27;not_sure&#x27;)),
+  goal text not null check (char_length(goal) between 1 and 2000),
+  normal_week text not null check (char_length(normal_week) between 1 and 2000),
+  exercise text not null check (char_length(exercise) between 1 and 2000),
+  question text not null default &#x27;&#x27; check (char_length(question) &lt;= 2000),
+  is_adult boolean not null check (is_adult)
+);
+
+-- What Estelle decided, saved from Applications in her admin hub (admin-applications.js).
+alter table public.enquiries
+  add column if not exists status text not null default &#x27;new&#x27; check (status in (&#x27;new&#x27;,&#x27;accepted&#x27;,&#x27;declined&#x27;)),
+  add column if not exists decided_at timestamptz,
+  add column if not exists accepted_plan text check (accepted_plan in (&#x27;coaching_4_week&#x27;,&#x27;coaching_8_week&#x27;,&#x27;coaching_12_week&#x27;,&#x27;coaching_6_month&#x27;)),
+  add column if not exists january_price boolean not null default false;
+
+alter table public.enquiries enable row level security;
+
+revoke all on public.enquiries from anon, authenticated;
+-- id, created_at and the decision columns are left out so visitors can&#x27;t set them.
+grant insert (name, email, plan, goal, normal_week, exercise, question, is_adult)
+  on public.enquiries to anon, authenticated;
+grant select, update, delete on public.enquiries to authenticated;
+grant select, insert, update, delete on public.enquiries to service_role;
+
+drop policy if exists &quot;Anyone can send an enquiry&quot; on public.enquiries;
+create policy &quot;Anyone can send an enquiry&quot; on public.enquiries
+  for insert to anon, authenticated with check (true);
+
+drop policy if exists &quot;Admins can manage enquiries&quot; on public.enquiries;
+create policy &quot;Admins can manage enquiries&quot; on public.enquiries
+  for all to authenticated
+  using (exists (select 1 from public.admin_users where user_id = auth.uid()))
+  with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
+
+create table if not exists public.plan_end_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null check (char_length(email) between 3 and 254 and position(&#x27;@&#x27; in email) &gt; 1),
+  message text not null default &#x27;&#x27; check (char_length(message) &lt;= 2000)
+);
+
+alter table public.plan_end_requests enable row level security;
+
+revoke all on public.plan_end_requests from anon, authenticated;
+grant insert (name, email, message) on public.plan_end_requests to anon, authenticated;
+grant select, update, delete on public.plan_end_requests to authenticated;
+grant select, insert, update, delete on public.plan_end_requests to service_role;
+
+drop policy if exists &quot;Anyone can ask to end a plan&quot; on public.plan_end_requests;
+create policy &quot;Anyone can ask to end a plan&quot; on public.plan_end_requests
+  for insert to anon, authenticated with check (true);
+
+drop policy if exists &quot;Admins can manage plan end requests&quot; on public.plan_end_requests;
+create policy &quot;Admins can manage plan end requests&quot; on public.plan_end_requests
+  for all to authenticated
+  using (exists (select 1 from public.admin_users where user_id = auth.uid()))
+  with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
+
+-- Reframe Life: tells the form-alert function about each new form entry, so it can
+-- email Estelle. Run after 20261222_website_forms.sql. Safe to run again.
+-- Only the table&#x27;s name and the entry&#x27;s id are sent, never what the person wrote.
+create extension if not exists pg_net with schema extensions;
+
+create or replace function public.send_form_alert()
+returns trigger
+language plpgsql
+security definer
+set search_path = &#x27;&#x27;
+as $$
+begin
+  perform net.http_post(
+    url := &#x27;https://mzzujnceyspsvlbllzst.supabase.co/functions/v1/form-alert&#x27;,
+    body := jsonb_build_object(&#x27;table&#x27;, tg_table_name, &#x27;id&#x27;, new.id),
+    timeout_milliseconds := 15000
+  );
+  return new;
+exception when others then
+  -- A problem with the alert must never stop someone&#x27;s form from being saved.
+  raise warning &#x27;Form alert not sent: %&#x27;, sqlerrm;
+  return new;
+end;
+$$;
+
+revoke all on function public.send_form_alert() from public, anon, authenticated;
+
+drop trigger if exists send_form_alert on public.enquiries;
+create trigger send_form_alert after insert on public.enquiries
+  for each row execute function public.send_form_alert();
+
+drop trigger if exists send_form_alert on public.plan_end_requests;
+create trigger send_form_alert after insert on public.plan_end_requests
+  for each row execute function public.send_form_alert();
+
+notify pgrst, &#x27;reload schema&#x27;;
+
+-- Shows that everything is in place, and who can reach the list of admins
+-- (which decides who can read the forms). It shows no names or emails.
+select
+  (select count(*) from pg_catalog.pg_trigger where tgname = &#x27;send_form_alert&#x27; and not tgisinternal) as alerts_ready_should_be_2,
+  (select count(*) from public.admin_users) as admins_should_be_1,
+  (select relrowsecurity from pg_catalog.pg_class where oid = &#x27;public.admin_users&#x27;::regclass) as admin_list_locked_should_be_true,
+  (select count(*) from pg_catalog.pg_policies where schemaname = &#x27;public&#x27; and tablename = &#x27;admin_users&#x27; and cmd &lt;&gt; &#x27;SELECT&#x27;) as rules_that_change_admins_should_be_0;
+</textarea></details></section>
+</main><script>
+document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
+  const box = document.getElementById(button.dataset.copy), says = button.nextElementSibling;
+  try { await navigator.clipboard.writeText(box.value); says.textContent = "Copied. Now paste it into Supabase."; }
+  catch (_) { box.closest("details").open = true; box.focus(); box.select(); says.textContent = "Press Command and C to copy the selected code."; }
+}));
+</script></body></html>
