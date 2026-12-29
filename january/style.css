@@ -578,6 +578,7 @@ button.btn:disabled { opacity: 0.6; cursor: wait; }
 .programme-quote small { display: block; margin-top: 4px; font-size: 0.88rem; font-weight: 400; color: var(--ink-soft); }
 .programme-quote a { font-size: 0.92rem; text-decoration: underline; text-underline-offset: 3px; }
 .footer-links { margin-top: 10px; font-size: 0.82rem; }
+.footer-address { margin-top: 20px; font-size: 0.72rem; color: var(--ink-soft); }
 .footer-links a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 480px) { .offer-prices { grid-template-columns: 1fr; } }
 
