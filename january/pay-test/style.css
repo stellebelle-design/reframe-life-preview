@@ -616,6 +616,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 
 /* CLIENT REVIEW */
 .review { max-width: 720px; margin: 0 auto; padding: 40px 32px; border: 1px solid var(--line); }
+.review + .review { margin-top: 24px; }
 .review blockquote p { font-family: var(--serif); font-size: 1.35rem; line-height: 1.5; color: var(--ink); }
 .review blockquote p + p { margin-top: 14px; }
 .review figcaption { margin-top: 24px; font-weight: 500; }
