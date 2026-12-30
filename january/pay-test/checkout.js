@@ -269,7 +269,7 @@
       return;
     }
     if (!ageConfirmed.checked) {
-      consentHelp.textContent = "Please confirm that you're 18 or over before continuing.";
+      consentHelp.textContent = "Please confirm that you're 18 or over and live in the UK before continuing.";
       consentHelp.style.color = "#a33b35";
       ageConfirmed.focus();
       return;
